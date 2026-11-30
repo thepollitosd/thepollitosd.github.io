@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinetics Jeopardy: AP Chem Units 5.1–5.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Baskerville:wght@400;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: TV game show, loud and confident, made for a classroom projector.
+   IDEA: the studio game board — black frame, glowing blue screens, gold dollar values.
+   PICTURE: the board itself fills the screen; a clue opens as one full blue screen.
+   COLOUR and TYPE: studio blue #0a14d6 on black, gold #ffcc33 values; Anton for board, Libre Baskerville for clues.
+   LAYOUT: contestant podiums on top, 4 x 6 board below, stacks tightly on phones. */
+:root{color-scheme:dark;--blue:#0a14d6;--blue2:#060c9c;--deep:#03075a;--gold:#ffcc33;--ink:#fff;--stage:#05060d;--ok:#1fa35a;--bad:#d9342b}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--stage)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Roboto Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+ background:radial-gradient(ellipse at 50% -10%,#1a2370 0%,var(--stage) 60%) fixed}
+main{max-width:1100px;margin:0 auto;padding:clamp(10px,2.5vw,24px)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{background:linear-gradient(160deg,var(--blue) 0%,var(--blue2) 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.show{font-family:Anton,Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.5px;text-shadow:3px 3px 0 #000}
+/* start + results */
+.stage{max-width:680px;margin:clamp(12px,4vw,40px) auto;border:6px solid #000;outline:2px solid #2b3290;border-radius:6px;padding:clamp(20px,4vw,36px);text-align:center}
+.stage h1{font-family:Anton,Impact,sans-serif;font-weight:400;color:var(--gold);font-size:clamp(40px,10vw,76px);line-height:1;margin:0;text-shadow:4px 4px 0 #000}
+.sub{font-family:Anton,Impact,sans-serif;font-size:clamp(18px,3.5vw,24px);margin:8px 0 18px;text-shadow:2px 2px 0 #000}
+.rules{text-align:left;margin:0 auto 20px;padding:14px 18px 14px 36px;background:rgba(0,0,0,.28);border-radius:4px;max-width:520px}
+.rules li{margin:4px 0}
+label{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;max-width:420px;padding:12px;border:2px solid #000;border-radius:4px;background:#fff;color:#000;font:16px "Roboto Condensed",Arial,sans-serif;margin:0 auto 20px;display:block}
+.go{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:1px;background:var(--gold);color:#000;border:3px solid #000;border-radius:4px;padding:10px 34px;box-shadow:4px 4px 0 #000}
+.go:hover{background:#ffd95c}
+.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+/* podiums */
+.pods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vw,14px);margin-bottom:clamp(10px,2vw,16px)}
+.pod{border:4px solid #000;border-radius:4px;text-align:center;padding:6px 4px 8px}
+.pod .lab{font-size:clamp(11px,2.4vw,14px);font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.85}
+.pod .val{font-family:Anton,Impact,sans-serif;font-size:clamp(22px,5vw,36px);line-height:1.1;text-shadow:2px 2px 0 #000}
+.pod .val.neg{color:#ff8a80}
+.lights{display:flex;justify-content:center;gap:clamp(4px,1vw,8px);padding-top:clamp(6px,1.4vw,12px)}
+.lights i{width:clamp(14px,3vw,22px);height:clamp(14px,3vw,22px);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c2,var(--gold) 55%,#a87900);box-shadow:0 0 8px rgba(255,204,51,.7)}
+.lights i.off{background:#1b1f45;box-shadow:inset 0 0 4px #000}
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,.7vw,6px);background:#000;border:clamp(4px,1vw,8px) solid #000;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(64px,11vw,104px);padding:6px;font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(12px,2.4vw,22px);line-height:1.15;text-shadow:2px 2px 0 #000;border-bottom:clamp(3px,.6vw,5px) solid #000}
+.tile{border:0;border-radius:0;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;position:relative;font-family:Anton,Impact,sans-serif;color:var(--gold);font-size:clamp(22px,5.5vw,52px);text-shadow:3px 3px 0 #000}
+.tile:hover:not(:disabled){background:linear-gradient(160deg,#2b36ff 0%,#0a14d6 100%)}
+.tile:disabled{cursor:default;background:var(--deep);box-shadow:inset 0 0 30px rgba(0,0,0,.6)}
+.tile .mk{position:absolute;right:6px;bottom:4px;font:700 clamp(11px,2vw,15px) "Roboto Condensed",Arial,sans-serif;text-shadow:none;opacity:.8}
+.tile .mk.ok{color:#7be3a6}.tile .mk.bad{color:#ff8a80}
+/* clue screen */
+.clue{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;overflow:auto;padding:clamp(16px,4vw,48px) clamp(14px,5vw,64px) calc(clamp(16px,4vw,40px) + env(safe-area-inset-bottom,0))}
+@media (prefers-reduced-motion:no-preference){.clue{animation:zoom .35s ease-out}@keyframes zoom{from{transform:scale(.2);opacity:.2}to{transform:none;opacity:1}}}
+.clue .meta{font-family:Anton,Impact,sans-serif;font-size:clamp(16px,3vw,22px);text-transform:uppercase;text-shadow:2px 2px 0 #000;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.clue .meta b{color:var(--gold);font-weight:400}
+.clue .q{font-family:"Libre Baskerville",Georgia,serif;font-weight:700;font-size:clamp(20px,3.4vw,34px);line-height:1.35;text-align:center;text-shadow:3px 3px 0 #000;max-width:900px;margin:auto auto clamp(14px,3vw,28px);padding-top:clamp(18px,4vw,40px);text-wrap:balance}
+.clue table{border-collapse:collapse;margin:0 auto 22px;font-size:clamp(14px,2.2vw,18px);background:rgba(0,0,0,.25)}
+.clue th,.clue td{border:2px solid rgba(255,255,255,.7);padding:6px 12px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:900px;width:100%;margin:0 auto}
+@media (max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(0,0,0,.32);border:3px solid rgba(255,255,255,.35);border-radius:4px;padding:12px 14px;min-height:56px;font-size:clamp(16px,2.2vw,19px)}
+.opt .let{font-family:Anton,Impact,sans-serif;color:var(--gold);font-size:22px;text-shadow:2px 2px 0 #000;flex:none}
+.opt:hover:not(:disabled){border-color:var(--gold);background:rgba(0,0,0,.45)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.ok{opacity:1;border-color:#7be3a6;background:rgba(31,163,90,.55)}
+.opt.bad{opacity:1;border-color:#ff8a80;background:rgba(217,52,43,.55)}
+.fb{max-width:900px;width:100%;margin:16px auto auto;text-align:center}
+.fb .verdict{font-family:Anton,Impact,sans-serif;font-size:clamp(26px,5vw,40px);text-shadow:3px 3px 0 #000;margin:0}
+.fb .verdict.ok{color:#7be3a6}.fb .verdict.bad{color:#ff8a80}
+.fb p{margin:6px auto 16px;max-width:720px;font-size:17px}
+/* results */
+.big{font-family:Anton,Impact,sans-serif;color:var(--gold);font-size:clamp(64px,16vw,120px);line-height:1;margin:10px 0 4px;text-shadow:5px 5px 0 #000}
+.msg{font-weight:700;font-size:18px;margin:12px 0 4px}
+table.r{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,.25)}
+table.r th,table.r td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.25);text-align:left}
+table.r td+td,table.r th+th{text-align:right}
+.note{opacity:.85;margin:0 0 18px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+var MAX_MISS=5; // a group can miss 5; the 6th miss ends the game
+var CATS=[
+{n:"5.1 Reaction Rates",q:[
+{p:100,q:"A reaction rate is the change in the amount of a reactant or product per unit of what?",o:["Time","Temperature","Volume","Pressure"],e:"Rate is a change in something per unit of time."},
+{p:200,q:"Which change would NOT be expected to speed up a reaction?",o:["Lowering the concentration of the reactants","Raising the temperature","Using a powdered solid instead of large chunks","Adding a catalyst"],e:"Lower concentration means fewer collisions, so the rate drops."},
+{p:300,q:"For N<sub>2</sub> + 3 H<sub>2</sub> → 2 NH<sub>3</sub>, how fast is H<sub>2</sub> consumed compared with how fast NH<sub>3</sub> forms?",o:["1.5 times as fast","Exactly the same rate","Two thirds as fast","3 times as fast"],e:"3 mol H<sub>2</sub> are used for every 2 mol NH<sub>3</sub> made, so H<sub>2</sub> disappears 3/2 = 1.5 times as fast."},
+{p:400,q:"A 10 °C temperature rise can roughly double a reaction rate. What is the main reason?",o:["Many more collisions have energy greater than the activation energy","The activation energy gets smaller","The particles move so much faster that they collide twice as often","The concentration of the reactants increases"],e:"Faster motion adds only a little. The big effect is the larger fraction of collisions with energy above E<sub>a</sub>. E<sub>a</sub> itself does not change."},
+{p:500,q:"For 2 N<sub>2</sub>O<sub>5</sub> → 4 NO<sub>2</sub> + O<sub>2</sub>, which expression gives the rate of the reaction?",o:["−½ Δ[N<sub>2</sub>O<sub>5</sub>]/Δt","−2 Δ[N<sub>2</sub>O<sub>5</sub>]/Δt","½ Δ[NO<sub>2</sub>]/Δt","4 Δ[O<sub>2</sub>]/Δt"],e:"Divide each rate by its coefficient. The reactant gets a negative sign. ¼ Δ[NO<sub>2</sub>]/Δt would also work, but ½ would not."}]},
+{n:"5.2 Rate Law",q:[
+{p:100,q:"In Rate = k[A]<sup>m</sup>, what is k called?",o:["The rate constant","The activation energy","The reaction order","The equilibrium constant"],e:"k is the rate constant. It depends on temperature."},
+{p:200,q:"The rate law is Rate = k[A]<sup>2</sup>[B]. What is the overall reaction order?",o:["Third order","Second order","First order","Zero order"],e:"Add the exponents: 2 + 1 = 3."},
+{p:300,q:"For Rate = k[A][B]<sup>2</sup>, what happens to the rate if [B] is doubled and [A] stays the same?",o:["It increases by a factor of 4","It doubles","It increases by a factor of 6","It stays the same"],e:"B is second order, so doubling B multiplies the rate by 2<sup>2</sup> = 4."},
+{p:400,q:"Which is the only reliable way to find a rate law?",o:["Using experimental data, such as initial rates","Reading the coefficients of the balanced equation","Counting the number of reactants","Using the sign of ΔH"],e:"Coefficients have nothing to do with the rate law. It must be found by experiment."},
+{p:500,q:"Use the initial-rate data to find the rate law.",tbl:"<table><tr><th>Exp</th><th>[A] (M)</th><th>[B] (M)</th><th>Initial rate (M/s)</th></tr><tr><td>1</td><td>0.10</td><td>0.10</td><td>2.0 × 10<sup>−3</sup></td></tr><tr><td>2</td><td>0.20</td><td>0.10</td><td>4.0 × 10<sup>−3</sup></td></tr><tr><td>3</td><td>0.20</td><td>0.30</td><td>3.6 × 10<sup>−2</sup></td></tr></table>",o:["Rate = k[A][B]<sup>2</sup>","Rate = k[A][B]","Rate = k[A]<sup>2</sup>[B]","Rate = k[A]<sup>2</sup>[B]<sup>2</sup>"],e:"Exp 1→2: only A doubles and the rate doubles, so A is first order. Exp 2→3: only B triples and the rate goes up 9 times (3<sup>2</sup>), so B is second order."}]},
+{n:"5.3 Concentration vs. Time",q:[
+{p:100,q:"A plot of [A] versus time is a straight line. What is the order of the reaction?",o:["Zero order","First order","Second order","Third order"],e:"A linear plot of [A] vs. t means zero order. The slope is −k."},
+{p:200,q:"For a first-order reaction, which plot gives a straight line?",o:["ln[A] vs. time","[A] vs. time","1/[A] vs. time","[A]<sup>2</sup> vs. time"],e:"First order: ln[A] vs. t is linear, with slope −k."},
+{p:300,q:"For a second-order reaction, a plot of 1/[A] vs. time is linear. What does the slope equal?",o:["k","−k","ln k","1/k"],e:"For second order, 1/[A]<sub>t</sub> − 1/[A]<sub>0</sub> = kt, so the slope is +k."},
+{p:400,q:"The successive half-lives of a reactant are 40 s, 80 s, then 160 s. What is the order?",o:["Second order","First order","Zero order","Cannot be determined"],e:"Half-lives that get longer mean second order. Constant half-lives mean first order. Shrinking half-lives mean zero order."},
+{p:500,q:"A first-order reaction has k = 0.0693 s<sup>−1</sup>. About how long until 75% of the reactant has reacted? (t<sub>1/2</sub> = 0.693/k)",o:["20 s","10 s","30 s","40 s"],e:"t<sub>1/2</sub> = 0.693 / 0.0693 = 10 s. 75% reacted means 25% is left, which is 2 half-lives: 20 s."}]},
+{n:"5.4 Elementary Reactions",q:[
+{p:100,q:"What is an elementary reaction?",o:["A single step in a reaction mechanism","The overall balanced equation","The slowest reaction in a lab","A reaction with no products"],e:"An elementary reaction is one step. The steps add up to the overall reaction."},
+{p:200,q:"What is the molecularity of the elementary step NO + O<sub>3</sub> → NO<sub>2</sub> + O<sub>2</sub>?",o:["Bimolecular","Unimolecular","Termolecular","Zero order"],e:"Two particles collide, so the step is bimolecular."},
+{p:300,q:"What is the rate law for the elementary step 2 NO → N<sub>2</sub>O<sub>2</sub>?",o:["Rate = k[NO]<sup>2</sup>","Rate = k[NO]","Rate = k[N<sub>2</sub>O<sub>2</sub>]","Rate = k[NO][N<sub>2</sub>O<sub>2</sub>]"],e:"For an elementary step, the coefficients become the exponents: two NO collide, so [NO]<sup>2</sup>."},
+{p:400,q:"Mechanism: Step 1, A + A → B (slow). Step 2, B + C → D (fast). What is the rate law for the overall reaction?",o:["Rate = k[A]<sup>2</sup>","Rate = k[B][C]","Rate = k[A][C]","Rate = k[A]<sup>2</sup>[C]"],e:"The slow step sets the rate. Step 1 is slow, so the rate law comes from step 1: k[A]<sup>2</sup>."},
+{p:500,q:"Mechanism: Step 1, A + B → C (fast). Step 2, C + B → D (slow). Which is the rate law for the overall reaction?",o:["Rate = k[A][B]<sup>2</sup>","Rate = k[C][B]","Rate = k[A][B]","Rate = k[A]<sup>2</sup>[B]"],e:"Step 2 is slow, but it uses the intermediate C. Add up the reactants through the slow step and cancel C: A + B + B. That gives k[A][B]<sup>2</sup>."}]}
+];
+var app=document.getElementById("app"),S;
+function money(n){return "$"+n.toLocaleString("en-US")}
+function esc(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fresh(){S={name:"",score:0,miss:0,ok:0,done:0,res:CATS.map(function(){return{c:0,w:0}}),st:{}}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function over(){return S.miss>MAX_MISS}
+function startScreen(){
+ fresh();
+ app.innerHTML='<div class="stage screen"><h1>Kinetics<br>Jeopardy!</h1><p class="sub">AP Chemistry · Units 5.1–5.4</p>'+
+ '<ul class="rules"><li>Pick a category and a dollar value. Bigger values are harder questions.</li><li>Talk it through with your group, then choose one of four answers.</li><li>Your group gets '+MAX_MISS+' misses (the gold lights). Miss one more and the game ends.</li><li>Clear the board for a possible $6,000.</li></ul>'+
+ '<label for="nm">Lab group name or members</label><input type="text" id="nm" maxlength="60" autocomplete="off">'+
+ '<button class="go" id="go">Let’s play!</button></div>';
+ document.getElementById("go").onclick=function(){S.name=document.getElementById("nm").value.trim();board()};
+}
+function pods(){
+ var lights="";for(var i=0;i<MAX_MISS;i++)lights+='<i class="'+(i<S.miss?"off":"")+'"></i>';
+ var left=Math.max(0,MAX_MISS-S.miss);
+ return '<div class="pods">'+
+ '<div class="pod screen"><div class="lab">'+(S.name?esc(S.name):"Score")+'</div><div class="val">'+money(S.score)+'</div></div>'+
+ '<div class="pod screen" aria-label="'+left+' misses left"><div class="lab">Misses left</div><div class="lights">'+lights+'</div></div>'+
+ '<div class="pod screen"><div class="lab">Clues left</div><div class="val">'+(20-S.done)+'</div></div></div>';
+}
+function board(){
+ var h=pods()+'<div class="board">';
+ CATS.forEach(function(c){h+='<div class="cat screen">'+c.n+'</div>'});
+ for(var r=0;r<5;r++)CATS.forEach(function(c,ci){
+  var st=S.st[ci+"-"+r],p=c.q[r].p;
+  h+='<button class="tile screen" data-c="'+ci+'" data-r="'+r+'"'+(st?" disabled":"")+' aria-label="'+c.n+' for '+money(p)+(st?(st==="ok"?", answered correctly":", missed"):"")+'">'+
+   (st?'<span class="mk '+st+'">'+(st==="ok"?"✓":"✗")+'</span>':money(p))+'</button>';
+ });
+ app.innerHTML=h+'</div>';
+ Array.prototype.forEach.call(app.querySelectorAll(".tile:not(:disabled)"),function(b){b.onclick=function(){ask(+b.dataset.c,+b.dataset.r)}});
+}
+function ask(c,r){
+ var q=CATS[c].q[r],opts=shuffle(q.o.map(function(t,i){return{t:t,ok:i===0}}));
+ var sc=document.createElement("div");sc.className="clue screen";sc.setAttribute("role","dialog");sc.setAttribute("aria-modal","true");sc.setAttribute("aria-label","Clue");
+ var h='<div class="meta"><span>'+CATS[c].n+'</span><b>'+money(q.p)+'</b></div><p class="q">'+q.q+'</p>'+(q.tbl||"")+'<div class="opts">';
+ opts.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><span class="let">'+String.fromCharCode(65+i)+'</span><span>'+o.t+'</span></button>'});
+ sc.innerHTML=h+'</div><div class="fb" id="fb"></div>';
+ document.body.appendChild(sc);document.body.style.overflow="hidden";
+ var btns=sc.querySelectorAll(".opt");btns[0].focus();
+ Array.prototype.forEach.call(btns,function(b){b.onclick=function(){
+  var o=opts[+b.dataset.i],k=c+"-"+r;
+  Array.prototype.forEach.call(btns,function(x,i){x.disabled=true;if(opts[i].ok)x.classList.add("ok")});
+  S.done++;
+  if(o.ok){S.score+=q.p;S.ok++;S.res[c].c++;S.st[k]="ok"}else{b.classList.add("bad");S.miss++;S.res[c].w++;S.st[k]="bad"}
+  var end=over()||S.done===20;
+  sc.querySelector("#fb").innerHTML='<p class="verdict '+(o.ok?"ok":"bad")+'">'+(o.ok?"Correct! +"+money(q.p):"Sorry, that’s not it.")+'</p><p>'+q.e+'</p><button class="go" id="nx">'+(end?"See final score":"Back to the board")+'</button>';
+  var nx=sc.querySelector("#nx");nx.focus();nx.scrollIntoView({block:"nearest"});
+  nx.onclick=function(){document.body.removeChild(sc);document.body.style.overflow="";end?results():board()};
+ }});
+}
+function results(){
+ var left=20-S.done,msg=over()?"Game over: your group used all "+MAX_MISS+" misses and then missed one more.":"You cleared the board!";
+ var rows="";CATS.forEach(function(c,i){rows+="<tr><td>"+c.n+"</td><td>"+S.res[i].c+"</td><td>"+S.res[i].w+"</td></tr>"});
+ app.innerHTML='<div class="stage screen"><h1>Final score</h1>'+(S.name?'<p class="sub">'+esc(S.name)+'</p>':"")+
+ '<div class="big">'+money(S.score)+'</div><p>out of $6,000</p><p class="msg">'+msg+'</p>'+
+ '<p>Correct: '+S.ok+' · Missed: '+S.miss+(left?' · Not reached: '+left:'')+'</p>'+
+ '<table class="r"><tr><th>Category</th><th>Correct</th><th>Missed</th></tr>'+rows+'</table>'+
+ '<p class="note">Take a screenshot of this page to turn in.</p><button class="go" id="again">Play again</button></div>';
+ document.getElementById("again").onclick=startScreen;
+}
+startScreen();
+}
+</script>
+</body>
+</html>
