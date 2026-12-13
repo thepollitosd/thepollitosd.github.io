@@ -1,0 +1,8 @@
+# Mathillion
+
+> Free, browser-based, untimed AP Calculus BC practice game.
+
+Mathillion includes 102 calculus review prompts, seven-question and endless modes, daily seeded challenges, worked solutions, partial credit, and locally stored progress. It is an independent educational tool, not official AP exam scoring or a full symbolic algebra system.
+
+- [Play Mathillion](https://thepollitosd.github.io/mathillion/)
+- [About, topics, installation and offline use](https://thepollitosd.github.io/mathillion/about.html)

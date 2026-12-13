@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Mathillion \u2014 AP Calculus BC",
+  "short_name": "Mathillion",
+  "description": "Practice AP Calculus BC with Mathillion, a free underwater math game with 102 untimed review questions, daily and endless dives, inline math input, partial credit, and worked solutions.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b30",
+  "theme_color": "#071a2c",
+  "categories": [
+    "education",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
