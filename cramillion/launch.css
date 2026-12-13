@@ -1,0 +1,6 @@
+.launch-panel{width:min(92vw,560px);margin:clamp(70px,16vh,170px) auto 0;padding:40px 28px 48px;text-align:center;border:1px solid #4b8394;background:linear-gradient(180deg,#0d3049ed,#071d32f5);box-shadow:0 18px 70px #03101dcc}
+.launch-panel h1{margin:0 auto 28px;display:flex;justify-content:center}
+.launch-label{margin:0;color:#a9d7df;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.launch-countdown{display:block;margin:16px 0;font-variant-numeric:tabular-nums;font-size:clamp(38px,10vw,72px);line-height:1;letter-spacing:.08em;color:#fff;text-shadow:0 0 24px #48dceca3}
+.launch-date{margin:0;color:#a9d7df;font-size:13px}
+@media(max-width:600px){.launch-panel{margin:18vh auto 0;padding:32px 16px 38px}}

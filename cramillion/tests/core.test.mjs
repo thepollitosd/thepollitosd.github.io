@@ -12,6 +12,15 @@ import { questionAt, deck, pool } from '../lib/questions.js';
 import { fresh, record, load, save, importMathillion, KEY, totals } from '../lib/progress.js';
 import { createRoom, addPlayer, startRace, submitAnswer, publicState, RACE_MS } from '../lib/room-model.js';
 import { coverageReport } from '../lib/coverage.js';
+import { LAUNCH_AT, launchOpen, launchCountdown } from '../lib/launch.js';
+
+test('launch clock opens precisely at 4 PM PST on December 13',()=>{
+ assert.equal(LAUNCH_AT,Date.parse('2026-12-14T00:00:00Z'));
+ assert.equal(launchOpen(LAUNCH_AT-1),false);
+ assert.equal(launchOpen(LAUNCH_AT),true);
+ assert.equal(launchCountdown(LAUNCH_AT-1000),'00:00:01');
+ assert.equal(launchCountdown(LAUNCH_AT),'00:00:00');
+});
 
 test('arithmetic parser accepts equivalent numbers and rejects executable or non-finite input',()=>{
  for(const [s,value] of [['1/3',1/3],['2^3^2',512],['-2^2',-4],['2*pi',2*Math.PI],['1.20e-3',.0012],['(2+4)/3',2],['sqrt(9)',3],['sin(0)',0],['ln(e)',1]])assert.equal(numeric(s),value);
@@ -63,7 +72,7 @@ test('independent reference calculations for representative families',()=>{
  assert.ok(Math.abs(fixed('chem-ksp',0).answer.value-4e-9)<1e-20);
  assert.equal(fixed('chem-buffer',0).answer.value,3);
 });
-test('course inventories, unique APUSH prompts, choices, and draft release gate',()=>{
+test('course inventories, unique APUSH prompts, choices, and coverage report',()=>{
  assert.deepEqual(courses.map(c=>c.units.length),[10,8,9,8,4,9,5,6,8,7,4,5,9]);
  assert.deepEqual(courses.map(c=>c.id),['calc','calca','chem','bio','precalc','apworld','apgov','macro','physics1','physicscm','csa','csp','apush']);
  assert.deepEqual(courses.find(c=>c.id==='bio').units.map(u=>u.topics.length),[7,10,5,6,5,8,12,7]);

@@ -1,6 +1,6 @@
 import { CONTENT_VERSION } from '../../content/catalog.js';
 import { createRoom,addPlayer,startRace,submitAnswer,publicState,IDLE_MS } from '../../lib/room-model.js';
-import { coverageReport } from '../../lib/coverage.js';
+import { LAUNCH_AT, launchOpen } from '../../lib/launch.js';
 
 const json=(data,status=200)=>Response.json(data,{status});
 async function body(request){
@@ -20,8 +20,8 @@ export default {async fetch(request,env){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
  const url=new URL(request.url);
  try{
-  if(url.pathname==='/health')return new Response(JSON.stringify({ok:true,version:CONTENT_VERSION}),{headers:{...headers,'Content-Type':'application/json'}});
-  if(env.ALLOW_DRAFT_CONTENT!=='true'&&!coverageReport().ready)return new Response(JSON.stringify({error:'Curriculum release gate is not ready.'}),{status:503,headers});
+  if(url.pathname==='/health')return new Response(JSON.stringify({ok:true,version:CONTENT_VERSION,launchAt:LAUNCH_AT}),{headers:{...headers,'Content-Type':'application/json'}});
+  if(env.LOCAL_PREVIEW!=='true'&&!launchOpen())return new Response(JSON.stringify({error:'Cramillion opens December 13 at 4:00 PM PST.',launchAt:LAUNCH_AT}),{status:503,headers});
   if(request.method==='POST'){
    const ip=request.headers.get('CF-Connecting-IP')||'local';
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip)))).map(n=>n.toString(16).padStart(2,'0')).join('');

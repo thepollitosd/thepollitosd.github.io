@@ -14,7 +14,7 @@ import {createMathInput} from './lib/math-input.js';
 import { diagramView } from './lib/diagrams.js';
 import { tone } from './lib/audio.js';
 import { mountRooms, leaveRoom } from './lib/rooms-client.js';
-import { coverageReport } from './lib/coverage.js';
+import { launchOpen, launchCountdown } from './lib/launch.js';
 
 const $ = id => document.getElementById(id), main = $('main');
 export function el(tag, attrs = {}, ...children) {
@@ -34,6 +34,7 @@ let savedNavigation;try{savedNavigation=JSON.parse(storage.getItem(navigationKey
 const courseSelections=new Map(courses.map(c=>{const raw=savedNavigation?.units?.[c.id];const valid=Array.isArray(raw)?[...new Set(raw)].filter(n=>Number.isInteger(n)&&n>0&&n<=c.units.length).sort((a,b)=>a-b):[];return[c.id,valid.length?valid:c.units.map(u=>u.number)];}));
 const touchedCourses=new Set(Array.isArray(savedNavigation?.touched)?savedNavigation.touched:[savedNavigation?.courseId].filter(Boolean));
 let profile = load(storage), course = courses.find(c=>c.id===savedNavigation?.courseId)||courses[0], selected = [...courseSelections.get(course.id)], view = 'home', run = null, timer = null, depth = 0, settingsFocus,descent=null,descentTimer=null;
+let launchTimer;
 const reducedMedia = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reducedMedia.matches || profile.settings.reducedMotion;
 let noticeTimer;
@@ -55,9 +56,15 @@ function header(title,back=home){
 }
 let selectorFocus, focusCourse, focusUnits;
 function home() {
+ clearInterval(launchTimer);
  clearInterval(timer);clearTimeout(descentTimer);descent=null;$('descent').hidden=true;view='home';depth=0;
  course=course||courses[0];if(!selected.length)selected=course.units.map(u=>u.number);document.documentElement.style.setProperty('--accent','#48dcec');
- if(!['127.0.0.1','localhost'].includes(location.hostname)&&!coverageReport().ready){view='blocked';show(el('section',{class:'panel'},el('h1',{},'Preparing for our first dive'),el('p',{},'Cramillion is still being built and reviewed.')));return;}
+ if(!['127.0.0.1','localhost'].includes(location.hostname)&&!launchOpen()){
+  view='blocked';const countdown=el('strong',{class:'launch-countdown',role:'timer'},launchCountdown());
+  show(el('section',{class:'panel launch-panel'},el('h1',{'aria-label':'Cramillion'},pixelLogo()),el('p',{class:'launch-label'},'The ocean opens in'),countdown,el('p',{class:'launch-date'},'December 13 · 4:00 PM PST')));
+  launchTimer=setInterval(()=>{if(launchOpen()){clearInterval(launchTimer);home();}else countdown.textContent=launchCountdown();},1000);
+  return;
+ }
  const logo=el('h1',{'aria-label':'Cramillion'},pixelLogo());
  show(el('section',{class:'hero'},logo),el('div',{class:'home-spacer','aria-hidden':true}),
  el('section',{class:'startbox'},

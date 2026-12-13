@@ -2,7 +2,7 @@
 
 An independent, account-free AP study ocean built beside Mathillion. The krill sprite and expression parser are extracted from Mathillion; its page, assets, and save key remain unchanged.
 
-**Development preview; not approved for public launch.** Run `npm run coverage` to see missing curriculum coverage and review. `npm run release:check` exits nonzero until the requirements pass. Nothing has been deployed by this change.
+**Scheduled public beta:** December 13, 2026 at 4:00 PM PST. Until then, the public site shows a countdown and the Worker refuses room requests. Content coverage remains incomplete; run `npm run coverage` to inspect it.
 
 ## Run locally
 
@@ -60,19 +60,18 @@ To approve a unit, verify its guide/cards/written material; map and review every
 ```powershell
 npm test
 npm run coverage
-npm run release:check
 ```
 
-Tests sample 500 seeds per generator and exercise parser behavior, reference calculations, unique content records, progress import, race authorization, payload redaction, submission ordering, ties, and deadlines. Coverage failures are expected during authoring.
+Tests sample 500 seeds per generator and exercise parser behavior, reference calculations, unique content records, progress import, race authorization, payload redaction, submission ordering, ties, and deadlines. Coverage reporting remains available during authoring.
 
 Browser suites under `qa/` use an installed Playwright module and Chromium. Set `PLAYWRIGHT_MODULE` to its import path/file URL and `CHROMIUM_PATH` to the browser executable; start the frontend and, for the live suite, local Worker first. From the repository root run `node cramillion/qa/browser-check.mjs` and `node cramillion/qa/live-browser.mjs`. Set `COURSE` to `calc`, `chem`, or `apush` to exercise each race bank. Generated screenshots are ignored by Git.
 
 ## Deployment and boundaries
 
-The frontend is compatible with GitHub Pages at `/cramillion/`. Public release remains blocked by curriculum completion and review. A localhost preview is private to the laptop; `noindex` is not access control. A remotely hosted private preview needs hosting access controls and is not configured here.
+The frontend is published on GitHub Pages at `/cramillion/`. The shared launch timestamp lives in `lib/launch.js`; the frontend switches from countdown to the home screen at that time, and the Worker independently opens room requests. A localhost preview is private to the laptop.
 
-The Worker configuration now allows the GitHub Pages origin and disables draft rooms by default. `npm run dev` overrides those values for the local preview. Run the release gate before deploying with an authenticated Cloudflare account. Then set `productionOrigin` in the frontend config to the deployed HTTPS Worker origin and bump the service worker version. The frontend displays a launch-blocked screen away from localhost until coverage passes, although this is not access control for static content files. See [DEPLOY.md](DEPLOY.md) for the release sequence.
+The Worker configuration allows the GitHub Pages origin. `npm run dev` supplies a local preview override. The production Worker origin is set in `config.js`. See [DEPLOY.md](DEPLOY.md) for deployment steps.
 
 Room tokens live in session storage, are never included in public room snapshots, and authorize reconnection. Room state is temporary and deleted on idle expiry. The server does not store raw submitted answers or persistent student histories. IP-derived rate-limit keys expire; the raw IP is not persisted. Worker observability is disabled to avoid logging room tokens in WebSocket URLs. The optional `METRICS` Analytics Engine binding accepts only aggregate event names and counts (`socket_connected`, `request_error`, `message_error`); enable a dataset and alerts during production setup, without adding tokens, nicknames, room codes, or submitted answers.
 
-Still required for the agreed launch: exhaustive reviewed calculus/chemistry families, complete instructional guides, APUSH item/source/distractor review and broader skill coverage, additional free-response and graphical families, authenticated private hosting, and enabled production monitoring. The app’s coverage log reports the unfinished work instead of presenting draft content as complete.
+Content work remains after the beta launch: broader calculus and chemistry families, fuller guides, APUSH source and distractor review, additional free-response and graphical families, and production monitoring. The coverage log reports these gaps.

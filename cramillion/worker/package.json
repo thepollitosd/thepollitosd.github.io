@@ -1,1 +1,1 @@
-{"name":"cramillion-rooms","private":true,"type":"module","scripts":{"dev":"wrangler dev --var ALLOWED_ORIGIN:http://127.0.0.1:4190,http://localhost:4190 --var ALLOW_DRAFT_CONTENT:true","deploy":"wrangler deploy"},"devDependencies":{"wrangler":"^4.0.0"}}
+{"name":"cramillion-rooms","private":true,"type":"module","scripts":{"dev":"wrangler dev --var ALLOWED_ORIGIN:http://127.0.0.1:4190,http://localhost:4190 --var LOCAL_PREVIEW:true","deploy":"wrangler deploy"},"devDependencies":{"wrangler":"^4.0.0"}}

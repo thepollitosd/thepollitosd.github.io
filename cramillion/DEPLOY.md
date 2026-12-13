@@ -1,16 +1,15 @@
 # Cramillion deployment
 
-The repository serves static files from its root on GitHub Pages. Cramillion's path is `/cramillion/`; the live rooms run as a separate Cloudflare Worker with a Durable Object binding.
+Cramillion is served at `https://thepollitosd.github.io/cramillion/`. Its room Worker is `https://cramillion-rooms.diegobarriosb10.workers.dev`.
 
-## Current release status
+The public beta opens automatically at **December 13, 2026, 4:00 PM PST** (`2026-12-14T00:00:00Z`). `lib/launch.js` is shared by the frontend and Worker. Before that time the site shows a countdown and the Worker returns 503 for room requests. The Worker uses its own clock, so changing a device clock cannot open rooms early.
 
-`npm test` passes, and `wrangler deploy --dry-run` builds the Worker. `npm run release:check` currently fails: no course units are reviewed, and AP World History has 12–13 questions per unit against the planned 100 reviewed items. The frontend blocks play on public hosts while this gate fails. The Worker returns 503 for room creation with its production defaults. Publishing these files now would show the blocked screen, not a playable public release.
+## Updating
 
-## When the release gate passes
+1. In `cramillion/`, run `npm test`; run `npm run coverage` to inspect content gaps.
+2. Bump `VERSION` in `sw.js` when changing cached frontend files.
+3. Stage only intended `cramillion/` files and push `main`. Unrelated Meadow changes are present in this working tree.
+4. Wait for GitHub Pages deployment and check the live URL.
+5. For Worker changes, run `npm run deploy` from `cramillion/worker/` with a Cloudflare login that has Workers write permission. Check `/health` with the GitHub Pages `Origin` header.
 
-1. In `cramillion/`, run `npm ci` only if dependencies are added later, then `npm test` and `npm run release:check`. Resolve every reported blocker in version-controlled content and reviews.
-2. In `cramillion/worker/`, run `npm ci`, `npm run deploy`, and record the resulting HTTPS `workers.dev` URL. The `wrangler.toml` production variables allow only `https://thepollitosd.github.io` and keep draft content disabled. Configure a Cloudflare account with Durable Objects access. Set up aggregate error/connection monitoring before launch.
-3. Put the deployed Worker origin (without a trailing slash) in `productionOrigin` in `cramillion/config.js`. Bump `VERSION` in `cramillion/sw.js` so existing installs receive the new configuration. Remove `noindex,nofollow` from `cramillion/index.html` when the public site should be indexed.
-4. Stage only the intended `cramillion/` files; the working tree currently contains unrelated Meadow edits. Commit and push to `main` after checking the diff. Confirm GitHub Pages serves `https://thepollitosd.github.io/cramillion/` and that both solo play and a two-device room work against the deployed Worker.
-
-Do not turn on `ALLOW_DRAFT_CONTENT` in production to bypass the content gate. Local development uses `npm run dev` in `worker/`, which supplies local origin and draft overrides.
+After launch, test solo play and a two-device room. Content is still being expanded and has not completed the original editorial coverage plan. Keep `ALLOWED_ORIGIN` restricted to the site and add aggregate error and connection monitoring without retaining answer histories.

@@ -4,9 +4,9 @@ import worker,{Room} from '../worker/src/index.js';
 import { createRoom, addPlayer, IDLE_MS } from '../lib/room-model.js';
 import { CONTENT_VERSION } from '../content/catalog.js';
 function harness(){const values=new Map(),storage={get:async k=>values.get(k),put:async(k,v)=>values.set(k,structuredClone(v)),setAlarm:async time=>values.set('alarm',time),deleteAll:async()=>values.clear()};let ready;const state={storage,blockConcurrencyWhile:fn=>{ready=fn();}};const room=new Room(state,{});return{room,values,ready};}
-test('Worker rejects unapproved origins and production draft content before touching rooms',async()=>{
+test('Worker rejects unapproved origins and reports the shared launch time',async()=>{
  assert.equal((await worker.fetch(new Request('https://worker/rooms',{method:'POST',headers:{Origin:'https://unapproved.example'}}),{ALLOWED_ORIGIN:'https://approved.example'})).status,403);
- const response=await worker.fetch(new Request('https://worker/rooms',{method:'POST',headers:{Origin:'https://approved.example'}}),{ALLOWED_ORIGIN:'https://approved.example',ALLOW_DRAFT_CONTENT:'false'});assert.equal(response.status,503);assert.match((await response.json()).error,/release gate/);
+ const response=await worker.fetch(new Request('https://worker/health',{headers:{Origin:'https://approved.example'}}),{ALLOWED_ORIGIN:'https://approved.example'});assert.equal(response.status,200);assert.equal((await response.json()).launchAt,Date.parse('2026-12-14T00:00:00Z'));
 });
 test('Durable room creation rejects invalid bodies and enforces create collisions',async()=>{
  const {room,ready}=harness();await ready;
