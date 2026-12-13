@@ -1,0 +1,11 @@
+export function pixelLogo(){
+ const glyphs={C:['01111','10000','10000','10000','10000','10000','01111'],R:['11110','10001','10001','11110','10100','10010','10001'],A:['01110','10001','10001','11111','10001','10001','10001'],M:['10001','11011','10101','10101','10001','10001','10001'],I:['11111','00100','00100','00100','00100','00100','11111'],L:['10000','10000','10000','10000','10000','10000','11111'],O:['01110','10001','10001','10001','10001','10001','01110'],N:['10001','11001','10101','10011','10001','10001','10001']};
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 62 10');svg.setAttribute('aria-hidden','true');svg.setAttribute('shape-rendering','crispEdges');svg.classList.add('pixel-logo');let d='';
+ [...'CRAMILLION'].forEach((char,i)=>glyphs[char].forEach((row,y)=>[...row].forEach((bit,x)=>{if(bit==='1')d+=`M${i*6+x+1} ${y+1}h1v1h-1z`;})));
+ for(const [fill,transform] of [['#ff527d','translate(-.55 .7)'],['#40dce9','translate(.55 -.35)'],['#eff7ff','']]){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill',fill);if(transform)p.setAttribute('transform',transform);svg.append(p);}return svg;
+}
+export function icon(name){
+ const shapes={profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2',menu:'M4 6h16M4 12h16M4 18h16',gear:'M9 3h6l1 4 4 2v6l-4 2-1 4H9l-1-4-4-2V9l4-2 1-4M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',sound:'M3 9h4l5-5v16l-5-5H3V9m13-2c3 3 3 7 0 10m3-13c5 5 5 11 0 16',help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4m0 3v1',book:'M12 5v15M3 4h5l4 2 4-2h5v15h-5l-4 2-4-2H3V4',calendar:'M3 6h18v15H3V6m4-3v6m10-6v6M3 11h18'};
+ const navigation={practice:'m15 3 6 6M4 20l5-1L21 7l-5-5L4 14v6Z',dive:'M12 3v17m-6-6 6 6 6-6M5 3h14',collection:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z',home:'m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10',race:'M7 4h10v5c0 7-10 7-10 0V4ZM7 6H3v3c0 3 4 4 5 3m9-6h4v3c0 3-4 4-5 3M12 15v6m-4 0h8'};
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');path.setAttribute('d',shapes[name]||navigation[name]||shapes.menu);svg.append(path);return svg;
+}
