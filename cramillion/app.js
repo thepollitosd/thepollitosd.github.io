@@ -59,9 +59,11 @@ function home() {
  clearInterval(launchTimer);
  clearInterval(timer);clearTimeout(descentTimer);descent=null;$('descent').hidden=true;view='home';depth=0;
  course=course||courses[0];if(!selected.length)selected=course.units.map(u=>u.number);document.documentElement.style.setProperty('--accent','#48dcec');
- if(!['127.0.0.1','localhost'].includes(location.hostname)&&!launchOpen()){
+ const locked=!['127.0.0.1','localhost'].includes(location.hostname)&&!launchOpen();
+ const topbar=document.querySelector('.topbar');topbar.hidden=locked;topbar.inert=locked;
+ if(locked){
   view='blocked';const countdown=el('strong',{class:'launch-countdown',role:'timer'},launchCountdown());
-  show(el('section',{class:'panel launch-panel'},el('h1',{'aria-label':'Cramillion'},pixelLogo()),el('p',{class:'launch-label'},'The ocean opens in'),countdown,el('p',{class:'launch-date'},'December 13 · 4:00 PM PST')));
+  show(el('section',{class:'panel launch-panel'},el('h1',{'aria-label':'Cramillion'},pixelLogo()),el('p',{class:'launch-label'},'The ocean opens in'),countdown,el('p',{class:'launch-date'},'December 13 · 4:30 PM PST'),el('div',{class:'launch-install'},el('strong',{},'Add Cramillion to your home screen'),el('p',{},'iPhone or iPad: Share → Add to Home Screen'),el('p',{},'Android: browser menu → Install app or Add to Home screen'),el('p',{},'Desktop Chrome or Edge: use the install icon in the address bar'))));
   launchTimer=setInterval(()=>{if(launchOpen()){clearInterval(launchTimer);home();}else countdown.textContent=launchCountdown();},1000);
   return;
  }

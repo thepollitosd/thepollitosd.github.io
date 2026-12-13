@@ -2,7 +2,7 @@
 
 Cramillion is served at `https://thepollitosd.github.io/cramillion/`. Its room Worker is `https://cramillion-rooms.diegobarriosb10.workers.dev`.
 
-The public beta opens automatically at **December 13, 2026, 4:00 PM PST** (`2026-12-14T00:00:00Z`). `lib/launch.js` is shared by the frontend and Worker. Before that time the site shows a countdown and the Worker returns 503 for room requests. The Worker uses its own clock, so changing a device clock cannot open rooms early.
+The public beta opens automatically at **December 13, 2026, 4:30 PM PST** (`2026-12-14T00:30:00Z`). `lib/launch.js` is shared by the frontend and Worker. Before that time the site shows a countdown and the Worker returns 503 for room requests. The Worker uses its own clock, so changing a device clock cannot open rooms early.
 
 ## Updating
 

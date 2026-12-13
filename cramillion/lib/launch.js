@@ -1,5 +1,5 @@
-// December 13, 2026 at 4:00 PM Pacific Standard Time.
-export const LAUNCH_AT = Date.parse('2026-12-14T00:00:00Z');
+// December 13, 2026 at 4:30 PM Pacific Standard Time.
+export const LAUNCH_AT = Date.parse('2026-12-14T00:30:00Z');
 export const launchOpen = (now = Date.now()) => now >= LAUNCH_AT;
 export function launchCountdown(now = Date.now()) {
  const seconds = Math.max(0, Math.ceil((LAUNCH_AT - now) / 1000));

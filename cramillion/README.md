@@ -2,7 +2,7 @@
 
 An independent, account-free AP study ocean built beside Mathillion. The krill sprite and expression parser are extracted from Mathillion; its page, assets, and save key remain unchanged.
 
-**Scheduled public beta:** December 13, 2026 at 4:00 PM PST. Until then, the public site shows a countdown and the Worker refuses room requests. Content coverage remains incomplete; run `npm run coverage` to inspect it.
+**Scheduled public beta:** December 13, 2026 at 4:30 PM PST. Until then, the public site shows a countdown and the Worker refuses room requests. Content coverage remains incomplete; run `npm run coverage` to inspect it.
 
 ## Run locally
 

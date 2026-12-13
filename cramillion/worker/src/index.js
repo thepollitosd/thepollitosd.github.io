@@ -21,7 +21,7 @@ export default {async fetch(request,env){
  const url=new URL(request.url);
  try{
   if(url.pathname==='/health')return new Response(JSON.stringify({ok:true,version:CONTENT_VERSION,launchAt:LAUNCH_AT}),{headers:{...headers,'Content-Type':'application/json'}});
-  if(env.LOCAL_PREVIEW!=='true'&&!launchOpen())return new Response(JSON.stringify({error:'Cramillion opens December 13 at 4:00 PM PST.',launchAt:LAUNCH_AT}),{status:503,headers});
+  if(env.LOCAL_PREVIEW!=='true'&&!launchOpen())return new Response(JSON.stringify({error:'Cramillion opens December 13 at 4:30 PM PST.',launchAt:LAUNCH_AT}),{status:503,headers});
   if(request.method==='POST'){
    const ip=request.headers.get('CF-Connecting-IP')||'local';
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip)))).map(n=>n.toString(16).padStart(2,'0')).join('');

@@ -14,8 +14,8 @@ import { createRoom, addPlayer, startRace, submitAnswer, publicState, RACE_MS } 
 import { coverageReport } from '../lib/coverage.js';
 import { LAUNCH_AT, launchOpen, launchCountdown } from '../lib/launch.js';
 
-test('launch clock opens precisely at 4 PM PST on December 13',()=>{
- assert.equal(LAUNCH_AT,Date.parse('2026-12-14T00:00:00Z'));
+test('launch clock opens precisely at 4:30 PM PST on December 13',()=>{
+ assert.equal(LAUNCH_AT,Date.parse('2026-12-14T00:30:00Z'));
  assert.equal(launchOpen(LAUNCH_AT-1),false);
  assert.equal(launchOpen(LAUNCH_AT),true);
  assert.equal(launchCountdown(LAUNCH_AT-1000),'00:00:01');

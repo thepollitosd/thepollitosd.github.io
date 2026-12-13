@@ -3,4 +3,6 @@
 .launch-label{margin:0;color:#a9d7df;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
 .launch-countdown{display:block;margin:16px 0;font-variant-numeric:tabular-nums;font-size:clamp(38px,10vw,72px);line-height:1;letter-spacing:.08em;color:#fff;text-shadow:0 0 24px #48dceca3}
 .launch-date{margin:0;color:#a9d7df;font-size:13px}
-@media(max-width:600px){.launch-panel{margin:18vh auto 0;padding:32px 16px 38px}}
+.launch-install{border-top:1px solid #4b839478;margin:31px auto 0;padding-top:24px;text-align:left;width:min(100%,405px);color:#b8d4dc;font-size:12px;line-height:1.5}.launch-install strong{display:block;color:#fff;font-size:13px;margin-bottom:10px}.launch-install p{margin:6px 0}
+body[data-view=blocked] .topbar{display:none!important}
+@media(max-width:600px){.launch-panel{margin:8vh auto 0;padding:28px 16px 30px}.launch-panel h1{margin-bottom:20px}.launch-install{margin-top:23px;padding-top:19px}}
