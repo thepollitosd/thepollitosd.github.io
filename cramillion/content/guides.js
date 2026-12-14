@@ -5,7 +5,7 @@ import { environmentalGuides } from './environmental-science.js';
 import { psychologyGuides } from './psychology.js';
 import { artDesignGuides,artDesignWritten } from './art-design.js';
 import { additionalGuides,additionalWritten } from './additional-courses.js';
-// All guides are draft summaries. Review flags must be set only after editorial review.
+// These editable unit summaries are starting points, not College Board-authored material.
 export const summaries = {
  calc: [
  'A limit describes nearby behavior, not necessarily a function’s value at the point. Compare one-sided limits before claiming a two-sided limit. Continuity requires a defined value, an existing limit, and equality between them. Check the hypotheses of the Intermediate Value Theorem on a closed interval.',

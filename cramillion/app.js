@@ -143,7 +143,7 @@ function studyView(unit=selected[0], tab='guide',cardIndex=0,flipped=false) {
  const picker=unitPicker(n=>studyView(n,tab));picker.value=String(unit);
  const tabs=el('div',{class:'tabs'},['guide','cards','written'].map(t=>button({guide:'Unit guide',cards:'Flashcards',written:'Free response'}[t],()=>studyView(unit,t),{'aria-pressed':tab===t})));
  const content=el('section',{class:'panel reading'});
- if(tab==='guide') content.append(el('span',{class:'badge'},'Study guide'),el('h2',{},u.title),el('p',{},g.text),el('h3',{},'Unit checklist'),el('ul',{},u.topics.map(t=>el('li',{},`${t.id} ${t.name}`))),el('p',{class:'source'},el('a',{href:g.source,target:'_blank',rel:'noopener'},'Official course framework')));
+ if(tab==='guide') content.append(el('span',{class:'badge'},'UNIT GUIDE · EDITABLE SUMMARY'),el('h2',{},u.title),el('p',{},g.text),el('h3',{},'Unit checklist'),el('ul',{},u.topics.map(t=>el('li',{},`${t.id} ${t.name}`))),el('p',{class:'source'},el('a',{href:g.source,target:'_blank',rel:'noopener'},'Official course framework')));
  if(tab==='cards') {
   const cards=recallCards(course.id,unit);
   const index=cardIndex%cards.length,q=cards[index];

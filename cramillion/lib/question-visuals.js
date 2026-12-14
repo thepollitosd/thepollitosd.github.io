@@ -5,7 +5,7 @@ export function bankTableView(data){
  const scroll=document.createElement('div');scroll.className='table-scroll';const table=document.createElement('table');table.setAttribute('aria-label',data.alt||data.caption||'Question data table');
  const head=document.createElement('thead'),headRow=document.createElement('tr');for(const text of data.headers){const th=document.createElement('th');th.scope='col';th.textContent=text;headRow.append(th);}head.append(headRow);table.append(head);
  const body=document.createElement('tbody');for(const row of data.rows){const tr=document.createElement('tr');for(let i=0;i<data.headers.length;i++){const td=document.createElement('td');td.textContent=row[i]??'';tr.append(td);}body.append(tr);}table.append(body);scroll.append(table);figure.append(scroll);
- if(data.alt){const alt=document.createElement('p');alt.className='muted';alt.textContent=data.alt;figure.append(alt);}return figure;
+ return figure;
 }
 export function bankPlotView(data){
  if(!Array.isArray(data?.series)||!data.series.length)return data?.alt?paragraph(data.alt):null;
@@ -26,7 +26,13 @@ export function bankMediaViews(media){
   let url;try{url=new URL(item.src,location.href);if(url.protocol!=='https:'&&url.origin!==location.origin)return [];}catch{return [];}
   const figure=document.createElement('figure');figure.className='bank-media';
   if(item.kind==='image'){const image=document.createElement('img');image.src=url.href;image.alt=item.alt||'';image.loading='lazy';figure.append(image);}
-  else if(item.kind==='audio'){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=url.href;audio.setAttribute('aria-label',item.alt||'Question audio');figure.append(audio);if(item.transcript){const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');summary.textContent='Transcript';text.textContent=item.transcript;details.append(summary,text);figure.append(details);}}
+  else if(item.kind==='audio'){
+   const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=url.href;audio.setAttribute('aria-label',item.alt||'Question audio');
+   const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');summary.textContent='Read transcript';text.textContent=item.transcript||item.alt||'Transcript unavailable.';details.append(summary,text);
+   const unavailable=document.createElement('p');unavailable.className='media-error';unavailable.hidden=true;unavailable.setAttribute('role','status');unavailable.textContent='Audio could not be loaded. Use the transcript below.';
+   audio.addEventListener('error',()=>{unavailable.hidden=false;if(item.transcript)details.open=true;});
+   figure.append(audio,unavailable,details);
+  }
   else if(item.kind==='video'){const video=document.createElement('video');video.controls=true;video.preload='none';video.src=url.href;video.setAttribute('aria-label',item.alt||'Question video');figure.append(video);}
   else return item?.alt?[paragraph(item.alt)]:[];
   if(item.caption){const caption=document.createElement('figcaption');caption.textContent=item.caption;figure.append(caption);}return [figure];
