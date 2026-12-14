@@ -6,6 +6,11 @@ workers_dev = true
 [vars]
 ALLOWED_ORIGIN = "https://thepollitosd.github.io"
 
+[[d1_databases]]
+binding = "QUESTION_BANK"
+database_name = "cramillion-question-bank"
+database_id = "ce87896e-48b7-4fa9-b7cc-0c7561ae6466"
+
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "Room"

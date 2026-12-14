@@ -1,6 +1,9 @@
 import { courses } from './catalog.js';
-import { templates, instantiate } from './templates.js';
-import { worldHistoryQuestions } from './world-history.js';
+import { statisticsCards } from './statistics.js';
+import { environmentalCards } from './environmental-science.js';
+import { psychologyCards } from './psychology.js';
+import { artDesignCards } from './art-design.js';
+import { additionalCards } from './additional-courses.js';
 // Original recall cards; edit directly and review with the corresponding unit.
 const rawCards={
 calc:[
@@ -122,6 +125,11 @@ Why did globalization generate conflicting responses?|It created commercial oppo
 What recurring tension shaped post-September 11 policy?|Debates over national security powers and protections for privacy and civil liberties.`
 ]};
 rawCards.calca=rawCards.calc.slice(0,8);
+rawCards.stats=statisticsCards;
+Object.assign(rawCards,additionalCards);
+rawCards.apes=environmentalCards;
+rawCards.psych=psychologyCards;
+Object.assign(rawCards,artDesignCards);
 rawCards.bio=[
 `Why is water polar?|Oxygen attracts shared electrons more strongly and the molecule has a bent shape, creating partial charges.\nWhat reaction joins monomers into a polymer by removing water?|Dehydration synthesis.\nWhat are proteins built from?|Amino acids joined by peptide bonds.\nWhat is the primary structure of a protein?|Its linear sequence of amino acids.`,
 `What does the fluid mosaic model describe?|A flexible phospholipid bilayer with embedded and associated proteins.\nHow does diffusion move particles?|Net movement down a concentration gradient without direct cellular energy input.\nWhat does osmosis describe?|Net water movement across a selectively permeable membrane.\nWhat is an organelle?|A specialized cellular structure that performs particular functions.`,
@@ -153,12 +161,9 @@ const cardPrompts={
  csa:['How would you trace program state while using {topic}?','What boundary case should a test include for {topic}?','How can you explain the behavior of {topic} step by step?','What design choice makes {topic} easier to test or maintain?'],
  csp:['How can a computing system represent or process {topic}?','What privacy, access, or reliability concern can arise with {topic}?','What example could illustrate the role of {topic} in a computing innovation?','How would you test whether an approach to {topic} works as intended?']
 };
-for(const c of courses)if(c.id==='apworld')rawCards[c.id]=c.units.map(u=>worldHistoryQuestions.filter(q=>q.unit===u.number).slice(0,4).map(q=>`${q.prompt}|${q.choices.find(choice=>choice.id===q.answer.value)?.label||q.answer.value}. ${q.explanation}`).join('\n'));
-for(const c of courses)if(!rawCards[c.id]&&c.id!=='apush')rawCards[c.id]=c.units.map(u=>{
- const bank=templates.filter(t=>t.courseId===c.id&&t.unit===u.number);
- if(bank.length)return Array.from({length:4},(_,i)=>{const q=instantiate(bank[i%bank.length],`study-card-${c.id}-${u.number}-${i}`);return `${q.prompt}|${q.answer.type==='choice'?q.choices.find(x=>x.id===q.answer.value)?.label:q.answer.value}. ${q.explanation}`;}).join('\n');
- const topics=u.topics;
- return topics.slice(0,4).map((t,i)=>`${cardPrompts[c.id][i].replace('{topic}',t.name)}|${t.name} is a required focus in ${u.title}. Use the relevant course framework, evidence, and model to explain it; check assumptions and connect the reasoning to the question.`).join('\n');
+for(const c of courses)if(!rawCards[c.id])rawCards[c.id]=c.units.map(u=>{
+ const prompts=cardPrompts[c.id]||['What is a key idea in {topic}?','How does {topic} connect to other ideas in this unit?','What evidence or example illustrates {topic}?','What assumption or limitation matters when applying {topic}?'];
+ return u.topics.slice(0,4).map((t,i)=>`${prompts[i].replace('{topic}',t.name)}|${t.name} is a focus in ${u.title}. Explain it using accurate course vocabulary, a specific example, and the relevant evidence or representation.`).join('\n');
 });
 export function recallCards(courseId,unit){return rawCards[courseId][unit-1].split('\n').map((line,i)=>{const[prompt,explanation]=line.split('|');return{id:`${courseId}-u${unit}-recall-${i+1}`,prompt,explanation,review:'draft'};});}
 export const historyWritten = [

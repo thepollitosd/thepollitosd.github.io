@@ -17,21 +17,22 @@ export function buildMenu({dialog,container,el,button,courses,course,units,selec
  function drawContext(){
   const select=el('select',{id:'menu-course','aria-label':'Switch course',onchange:e=>{draftCourse=courses.find(c=>c.id===e.target.value);pickerExpanded=true;drawContext();context.querySelector('select').focus({preventScroll:true});}});
   for(const c of courses)select.append(el('option',{value:c.id},c.name));select.value=draftCourse.id;
-  const summary=el('summary',{},el('span',{},el('span',{class:'context-label'},'Units'),el('strong',{id:'menu-unit-summary'})),el('span',{class:'disclosure-arrow','aria-hidden':true},'⌄'));
+  const summary=el('summary',{},el('span',{},el('span',{class:'context-label'},draftCourse.format==='portfolio'?'Sections':'Units'),el('strong',{id:'menu-unit-summary'})),el('span',{class:'disclosure-arrow','aria-hidden':true},'⌄'));
   const details=el('details',{class:'menu-unit-picker'},summary);
   const list=el('div',{class:'menu-unit-options'});
   const all=el('input',{type:'checkbox','aria-label':'Select all units'});
   const refresh=()=>{
    const selected=chosen();
-   context.querySelector('#menu-unit-summary').textContent=selected.length===draftCourse.units.length?`All ${selected.length} units`:selected.length===1?`Unit ${selected[0]}`:`${selected.length} units selected`;
+   const label=draftCourse.format==='portfolio'?'sections':'units';
+   context.querySelector('#menu-unit-summary').textContent=selected.length===draftCourse.units.length?`All ${selected.length} ${label}`:selected.length===1?`${draftCourse.format==='portfolio'?'Section':'Unit'} ${selected[0]}`:`${selected.length} ${label} selected`;
    all.checked=selected.length===draftCourse.units.length;all.indeterminate=selected.length>0&&!all.checked;
    for(const input of list.querySelectorAll('input[data-unit]'))input.checked=selected.includes(Number(input.dataset.unit));
    update();
   };
   all.onchange=()=>{selections.set(draftCourse.id,all.checked?draftCourse.units.map(u=>u.number):[]);refresh();};
-  list.append(el('label',{class:'menu-all-units'},all,'All units'));
+  list.append(el('label',{class:'menu-all-units'},all,draftCourse.format==='portfolio'?'All sections':'All units'));
   for(const u of draftCourse.units){
-   const input=el('input',{type:'checkbox','data-unit':u.number,'aria-label':`Unit ${u.number}: ${u.title}`,onchange:e=>{const selected=chosen();selections.set(draftCourse.id,e.target.checked?[...selected,u.number].sort((a,b)=>a-b):selected.filter(n=>n!==u.number));refresh();}});
+   const input=el('input',{type:'checkbox','data-unit':u.number,'aria-label':`${draftCourse.format==='portfolio'?'Section':'Unit'} ${u.number}: ${u.title}`,onchange:e=>{const selected=chosen();selections.set(draftCourse.id,e.target.checked?[...selected,u.number].sort((a,b)=>a-b):selected.filter(n=>n!==u.number));refresh();}});
    list.append(el('label',{class:'menu-unit-option'},input,el('span',{class:'unit-index'},String(u.number)),el('span',{},u.title)));
   }
   details.append(list);

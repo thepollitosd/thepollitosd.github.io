@@ -2,7 +2,7 @@ import { courses } from './catalog.js';
 import { recallCards } from './study-material.js';
 import { reviewItem } from './reviews.js';
 const calcTopics=[[11,2,16,9],[2,4,8,9],[1,2,3,6],[2,5,6,7],[5,3,6,1],[1,4,11,13],[2,5,6,9],[1,2,11,4],[1,2,4,8],[3,2,13,10]];
-const topicMap={calc:calcTopics,calca:calcTopics.slice(0,8),chem:[[1,2,7,6],[6,7,6,4],[4,7,13,7],[2,5,5,2],[2,11,3,5],[1,4,7,9],[1,3,3,9],[1,2,4,9],[3,4,8,10]],bio:[[1,2,4,7],[1,3,5,8],[1,2,3,4],[1,2,4,5],[1,2,3,4],[1,2,3,4],[1,4,5,7],[1,3,5,6]],precalc:[[6,5,9,10],[3,10,11,13],[1,2,3,13],[8,11,1,13]]};
+const topicMap={calc:calcTopics,calca:calcTopics.slice(0,8),chem:[[1,2,7,6],[6,7,6,4],[4,7,13,7],[2,5,5,2],[2,11,3,5],[1,4,7,9],[1,3,3,9],[1,2,4,9],[3,4,8,10]],bio:[[1,2,4,7],[1,3,5,8],[1,2,3,4],[1,2,4,5],[1,2,3,4],[1,2,3,4],[1,4,5,7],[1,3,5,6]],precalc:[[6,5,9,10],[3,10,11,13],[1,2,3,13],[8,11,1,13]],stats:[[2,3,3,1],[3,2,1,1],[1,2,2,3],[1,2,2,3],[2,2,1,3]]};
 for(const c of courses)if(!topicMap[c.id])topicMap[c.id]=c.units.map(u=>[1,Math.min(2,u.topics.length),Math.min(3,u.topics.length),Math.min(4,u.topics.length)]);
 export const conceptQuestions=courses.filter(c=>c.id!=='apush').flatMap(c=>c.units.flatMap(u=>{
  const cards=recallCards(c.id,u.number);
@@ -17,7 +17,7 @@ const reasoningFrame=c=>{
  if(c.id==='bio')return {prompt:'Which explanation best connects biological evidence to a claim?',good:'Describe the biological mechanism, connect the observed evidence to it, and note a limitation or additional test.',wrong:['Repeat the observation as if it proves a mechanism by itself.','Treat a correlation as proof of cause without a controlled comparison.','Ignore environmental conditions that could affect the result.'],why:'Biology explanations connect evidence to a plausible mechanism and consider experimental design, alternative explanations, and limitations.'};
  return {prompt:'Which approach best supports a mathematical conclusion?',good:'Choose a representation or rule that fits the conditions, show the reasoning, and check the result and domain.',wrong:['Use a familiar rule without checking whether its conditions hold.','Give a numerical result without showing what the variables represent.','Ignore domain restrictions because the algebraic expression can be simplified.'],why:'Mathematical reasoning makes the method visible, respects conditions and domain restrictions, and checks whether the result answers the question.'};
 };
-for(const c of courses.filter(c=>c.id!=='apush'))for(const u of c.units)for(const topic of u.topics){
+for(const c of courses.filter(c=>c.id!=='apush'&&!['stats','apes','psych','art2d','drawing','art3d','lang','lit','chinese','french','latin','spanish','arthistory','musictheory'].includes(c.id)))for(const u of c.units)for(const topic of u.topics){
  const frame=reasoningFrame(c),choices=[frame.good,...frame.wrong].map((label,i)=>({id:String(i),label}));
  conceptQuestions.push(reviewItem({id:`${c.id}-u${u.number}-topic-${topic.id.split('.')[1]}-reasoning`,version:1,courseId:c.id,unit:u.number,topic:topic.id,skill:c.skills[0],review:'draft',prompt:`A student is analyzing ${topic.name}. ${frame.prompt}`,choices,answer:{type:'choice',value:'0'},explanation:`${frame.why} For ${topic.name}, use accurate course evidence and explain how it supports the specific claim.`}));
 }

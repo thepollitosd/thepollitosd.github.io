@@ -1,5 +1,10 @@
 import { historyWritten } from './study-material.js';
 import { courses } from './catalog.js';
+import { statisticsGuides } from './statistics.js';
+import { environmentalGuides } from './environmental-science.js';
+import { psychologyGuides } from './psychology.js';
+import { artDesignGuides,artDesignWritten } from './art-design.js';
+import { additionalGuides,additionalWritten } from './additional-courses.js';
 // All guides are draft summaries. Review flags must be set only after editorial review.
 export const summaries = {
  calc: [
@@ -39,6 +44,11 @@ export const summaries = {
 };
 // AB shares the first eight AP Calculus units and their current AP framework.
 summaries.calca = summaries.calc.slice(0, 8);
+summaries.stats = statisticsGuides;
+summaries.apes = environmentalGuides;
+summaries.psych = psychologyGuides;
+Object.assign(summaries,artDesignGuides);
+Object.assign(summaries,additionalGuides);
 summaries.bio = [
  'Water’s polarity supports hydrogen bonding, cohesion, and temperature moderation. Carbon forms diverse molecular structures. Dehydration and hydrolysis connect monomers and polymers; structure and chemical properties help explain how carbohydrates, lipids, proteins, and nucleic acids function.',
  'Cells share core features while differing in size, shape, and organelles. Membrane structure and transport depend on molecular properties and gradients. Relate compartmentalization to specialized functions, and distinguish passive transport from energy-requiring active transport.',
@@ -69,6 +79,11 @@ export function guideFor(course, unit, examples) {
  return { id: `${course.id}-u${unit.number}-guide`, version: 1, review: unit.materials.guide, title: unit.title, text: summaries[course.id][unit.number-1], topics: unit.topics, examples: examples.slice(0,2), source: course.framework.source };
 }
 export function writtenFor(course, unit, example) {
+ if (additionalGuides[course.id]) return additionalWritten(course,unit,example);
+ if (artDesignGuides[course.id]) return artDesignWritten(course,unit);
+ if (course.id === 'psych') return {id:`psych-u${unit.number}-written`,review:unit.materials.written,prompt:`Apply a concept from ${unit.title.toLowerCase()} to a specific behavioral example. Explain how you would investigate the claim ethically and what result would weaken your explanation.`,rubric:['Identify and accurately define a relevant psychological concept.','Apply it to observable details in an example.','Describe a suitable ethical research method or comparison.','Identify a limitation or disconfirming result.'],sample:example.explanation};
+ if (course.id === 'apes') return {id:`apes-u${unit.number}-written`,review:unit.materials.written,prompt:`Analyze an environmental problem involving ${unit.title.toLowerCase()}. Identify a measurable cause or effect, describe evidence you would collect, and justify one solution with a tradeoff.`,rubric:['Define a specific environmental relationship or question.','Identify relevant evidence or a valid investigation.','Use a scientific mechanism to explain the pattern.','Propose and justify a solution while naming a tradeoff.'],sample:example.explanation};
+ if (course.id === 'stats') return {id:`stats-u${unit.number}-written`,review:unit.materials.written,prompt:`A student is investigating ${unit.title.toLowerCase()}. Describe an appropriate question, how data would be collected, which statistical method or display would answer it, and one limitation of the conclusion.`,rubric:['State a question with a defined population and variable.','Describe a suitable sampling or experimental design.','Choose and justify a statistical display, model, or inference method.','Interpret the result in context and state a limitation.'],sample:example.explanation};
  if (course.id === 'apush') return { id: `apush-u${unit.number}-written`, review: unit.materials.written, prompt: historyWritten[unit.number-1][0], rubric: ['Make a defensible claim that addresses the prompt.', 'Describe a relevant broader historical context.', 'Use two accurate, specific historical examples.', 'Explain how the evidence supports the claim and address a limit or qualification.'], sample: historyWritten[unit.number-1][1] };
  if (course.id === 'bio') return {id:`bio-u${unit.number}-written`,review:unit.materials.written,prompt:`Explain how one key idea from ${unit.title} can be used to interpret biological evidence. State a claim, describe a relevant mechanism, connect the evidence to the claim, and identify one limitation or additional test.`,rubric:['State a scientifically accurate, relevant claim.','Describe the biological mechanism using appropriate terms.','Connect evidence or a representation to the claim.','Identify a limitation, assumption, or useful next test.'],sample:example.explanation};
  if (course.id === 'precalc') return {id:`precalc-u${unit.number}-written`,review:unit.materials.written,prompt:`Use a function model from ${unit.title} to explain a pattern. Define the variables, identify a useful representation, state the model’s assumptions, and explain how you would check it.`,rubric:['Select a function representation suited to the pattern.','Show substitutions or transformations clearly.','Interpret the result using correct notation.','Check the domain and discuss an assumption or limitation.'],sample:example.explanation};

@@ -1,6 +1,9 @@
 import { seeded, integer } from '../lib/random.js';
 import { reviewItem } from './reviews.js';
 import { physicsTemplates } from './physics-templates.js';
+import { statisticsTemplates } from './statistics.js';
+import { environmentalTemplates } from './environmental-science.js';
+import { reactionTemplates } from './chem-reactions.js';
 import { domainTemplates } from './domain-templates.js';
 // Each family owns constraints, an independently testable answer, and worked steps.
 export const templates = [];
@@ -108,7 +111,7 @@ add('precalc',4,'4.11','matrix-determinant','Two by two determinant',r=>{let a=i
 add('calc',2,'2.3','graph-slope','Derivatives from a linear graph',r=>{let m=integer(r,1,5),b=integer(r,0,5);const q=n('The graph shows a linear function f on [0,4]. Find f′(2).',m,`For a straight line, the derivative equals its constant slope: rise/run = (${4*m+b} − ${b})/4 = ${m}.`);return {...q,diagram:{description:`Line from (0,${b}) to (4,${4*m+b}); f(2)=${2*m+b}.`,points:[[0,b],[4,4*m+b]],xRange:[0,4],yRange:[0,4*m+b+2],xLabel:'x',yLabel:'f(x)'}}},'Representations');
 add('calc',6,'6.5','graph-accumulation','Accumulation from a graph',r=>{let h=integer(r,1,8),b=integer(r,2,8);const q=n(`The graph is f(t). Find ∫ from 0 to ${b} of f(t) dt.`,h*b/2,`The region is a triangle above the axis with base ${b} and height ${h}. Its signed area is ½(${b})(${h}) = ${h*b/2}.`);return {...q,diagram:{description:`A line segment from (0,${h}) to (${b},0), entirely above the horizontal axis.`,points:[[0,h],[b,0]],xRange:[0,b],yRange:[0,h+2],xLabel:'t',yLabel:'f(t)'}}},'Representations');
 add('chem',5,'5.6','activation-energy','Activation energy from a profile',r=>{let reactant=integer(r,1,4)*10,barrier=integer(r,3,7)*10,product=integer(r,0,2)*10;const q=n('The reaction-energy profile is shown. Find the forward activation energy in kJ/mol.',barrier,`Activation energy is the transition-state energy minus reactant energy: ${reactant+barrier} − ${reactant} = ${barrier} kJ/mol. It is not the product–reactant energy difference.`);return {...q,diagram:{description:`Reactants: ${reactant} kJ/mol; transition state: ${reactant+barrier} kJ/mol; products: ${product} kJ/mol.`,points:[[0,reactant],[1,reactant],[2,reactant+barrier],[3,product],[4,product]],xRange:[0,4],yRange:[0,reactant+barrier+10],xLabel:'Reaction progress',yLabel:'Energy (kJ/mol)'}}},'Models');
-templates.push(...physicsTemplates,...domainTemplates);
+templates.push(...physicsTemplates,...domainTemplates,...statisticsTemplates,...environmentalTemplates,...reactionTemplates);
 // AP Calculus AB shares AP units 1–8 with BC; BC-only units stay separate.
 for(const source of [...templates].filter(t=>t.courseId==='calc'&&t.unit<=8))templates.push({...source,id:source.id.replace(/^calc-/,'calca-'),courseId:'calca'});
 for(let i=0;i<templates.length;i++)templates[i]=reviewItem(templates[i]);

@@ -1,17 +1,17 @@
 import { courses, CONTENT_VERSION } from './content/catalog.js';
-import { templates, instantiate } from './content/templates.js';
-import { guideFor, writtenFor } from './content/guides.js';
+import { guideFor } from './content/guides.js';
 import { recallCards } from './content/study-material.js';
-import { pool, questionAt, deck } from './lib/questions.js';
-import { grade,numeric } from './lib/grading.js';
-import {parse} from './lib/expressions.js';
+import { questionBankCoverage } from './content/question-bank.coverage.js';
+import { createQuestionBankClient } from './lib/question-bank-client.js';
+import { config } from './config.js';
 import { load, save, record, totals, skins, accessories, boatStyles, trailStyles, importMathillion } from './lib/progress.js';
 import {createOcean} from './lib/ocean-world.js';
 import {pixelLogo,icon} from './lib/brand.js';
 import {buildMenu} from './lib/navigation.js';
-import {richText,solutionView,solutionSteps} from './lib/presentation.js';
+import {richText,solutionView} from './lib/presentation.js';
 import {createMathInput} from './lib/math-input.js';
 import { diagramView } from './lib/diagrams.js';
+import { bankTableView, bankPlotView, bankMediaViews } from './lib/question-visuals.js';
 import { tone } from './lib/audio.js';
 import { mountRooms, leaveRoom } from './lib/rooms-client.js';
 import { launchOpen, launchCountdown } from './lib/launch.js';
@@ -33,7 +33,7 @@ const navigationKey='cramillion-navigation-v1';
 let savedNavigation;try{savedNavigation=JSON.parse(storage.getItem(navigationKey))||{};}catch{savedNavigation={};}
 const courseSelections=new Map(courses.map(c=>{const raw=savedNavigation?.units?.[c.id];const valid=Array.isArray(raw)?[...new Set(raw)].filter(n=>Number.isInteger(n)&&n>0&&n<=c.units.length).sort((a,b)=>a-b):[];return[c.id,valid.length?valid:c.units.map(u=>u.number)];}));
 const touchedCourses=new Set(Array.isArray(savedNavigation?.touched)?savedNavigation.touched:[savedNavigation?.courseId].filter(Boolean));
-let profile = load(storage), course = courses.find(c=>c.id===savedNavigation?.courseId)||courses[0], selected = [...courseSelections.get(course.id)], view = 'home', run = null, timer = null, depth = 0, settingsFocus,descent=null,descentTimer=null;
+let profile = load(storage), course = courses.find(c=>c.id===savedNavigation?.courseId)||courses[0], selected = [...courseSelections.get(course.id)], view = 'home', run = null, timer = null, depth = 0, settingsFocus,descent=null,descentTimer=null,bankClient=null;
 let launchTimer;
 const reducedMedia = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reducedMedia.matches || profile.settings.reducedMotion;
@@ -42,7 +42,11 @@ function notify(text) { $('notice').textContent=text; $('notice').hidden=false; 
 function persist() { if (!save(storage,profile)) notify('Browser storage is unavailable. You can keep studying, but progress will last only for this session.'); }
 function announce(text) { $('announcement').textContent=text; }
 function show(...nodes) { main.replaceChildren(...nodes.flat().filter(n=>n!==null&&n!==undefined)); main.focus(); window.scrollTo(0,0); document.body.classList.toggle('reduce-motion',reduced());document.body.classList.toggle('high-contrast',profile.settings.highContrast); document.body.classList.toggle('surface',view==='home'); document.body.dataset.view=view;main.className=`view-${view}`; }
-function unitsLabel(c=course,list=selected){return list.length===c.units.length?'All units':list.length===1?`Unit ${list[0]}`:`${list.length} units`;}
+function unitsLabel(c=course,list=selected){const label=c.format==='portfolio'?'sections':'units';return list.length===c.units.length?`All ${label}`:list.length===1?`${c.format==='portfolio'?'Section':'Unit'} ${list[0]}`:`${list.length} ${label}`;}
+function bankQuestionCount(c=course,list=selected,topic=''){
+ let count=0;for(const unit of list){const topics=questionBankCoverage.topics?.[c.id]?.[unit]||{};if(topic)count+=topics[topic]?.mcq||0;else for(const item of Object.values(topics))count+=item.mcq||0;}return count;
+}
+function standardLength(c=course,list=selected){return Math.min(7,bankQuestionCount(c,list));}
 function applyContext(c,units=null){
  courseSelections.set(course.id,[...selected]);course=c;selected=units?[...units]:[...courseSelections.get(c.id)];courseSelections.set(c.id,[...selected]);
  touchedCourses.add(c.id);savedNavigation={courseId:c.id,units:Object.fromEntries(courseSelections),touched:[...touchedCourses]};
@@ -70,7 +74,7 @@ function home() {
  const logo=el('h1',{'aria-label':'Cramillion'},pixelLogo());
  show(el('section',{class:'hero'},logo),el('div',{class:'home-spacer','aria-hidden':true}),
  el('section',{class:'startbox'},
-  el('div',{class:'home-session'},el('span',{},el('strong',{},course.name),el('small',{},`${unitsLabel()} · Standard dive · 7 questions`)),button('Choose course & units',openFocusSelector,{class:'home-course-switch','aria-haspopup':'dialog','aria-controls':'focus-dialog'})),
+  el('div',{class:'home-session'},el('span',{},el('strong',{},course.name),el('small',{},`${unitsLabel()} · Standard dive · ${standardLength()} questions`)),button('Choose course & focus',openFocusSelector,{class:'home-course-switch','aria-haspopup':'dialog','aria-controls':'focus-dialog'})),
   el('div',{id:'walkthrough-coach',class:'walkthrough-coach',hidden:true}),
   button('▼ BEGIN DESCENT ▼',()=>{if(walkthroughActive&&walkthroughStep===4)finishWalkthrough();start('standard');},{class:'primary begin-descent'}),
   el('div',{class:'surface-actions'},button('Study',()=>studyView()),button('Practice',practiceMenu),button('Dive modes',playView))));
@@ -79,8 +83,8 @@ function home() {
 let focusStage='course';
 function renderFocusSelector(){
  const pickingCourse=focusStage==='course';$('focus-dialog').dataset.stage=focusStage;
- $('focus-title').textContent=pickingCourse?'Choose a course':'Choose units';
- $('focus-current').textContent=pickingCourse?'Select an AP subject.':`${focusCourse.name} · ${focusUnits.length} of ${focusCourse.units.length} units`;
+ $('focus-title').textContent=pickingCourse?'Choose a course':focusCourse.format==='portfolio'?'Choose sections':'Choose units';
+ $('focus-current').textContent=pickingCourse?'Select an AP subject.':`${focusCourse.name} · ${focusUnits.length} of ${focusCourse.units.length} ${focusCourse.format==='portfolio'?'sections':'units'}`;
  $('focus-course-list').hidden=!pickingCourse;$('focus-back').hidden=pickingCourse;
  $('focus-units-heading').hidden=pickingCourse;$('focus-unit-list').hidden=pickingCourse;$('focus-apply').hidden=pickingCourse;
  if(pickingCourse){$('focus-course-list').replaceChildren(...courses.map(c=>button(c.name,()=>{
@@ -89,9 +93,9 @@ function renderFocusSelector(){
   },{class:'focus-course-choice','aria-label':`Choose ${c.name}`})));return;}
  $('focus-unit-list').replaceChildren(...focusCourse.units.map(u=>el('label',{class:'focus-unit-choice'},el('input',{type:'checkbox',checked:focusUnits.includes(u.number),onchange:e=>{
   focusUnits=e.target.checked?[...focusUnits,u.number].sort((a,b)=>a-b):focusUnits.filter(n=>n!==u.number);
-  $('focus-apply').disabled=!focusUnits.length;$('focus-current').textContent=`${focusCourse.name} · ${focusUnits.length} of ${focusCourse.units.length} units`;
+  $('focus-apply').disabled=!focusUnits.length;$('focus-current').textContent=`${focusCourse.name} · ${focusUnits.length} of ${focusCourse.units.length} ${focusCourse.format==='portfolio'?'sections':'units'}`;
   if(walkthroughActive&&walkthroughStep===2){walkthroughStep=3;renderWalkthrough();}
- }}),el('span',{},`Unit ${u.number}: ${u.title}`))));
+ }}),el('span',{},`${focusCourse.format==='portfolio'?'Section':'Unit'} ${u.number}: ${u.title}`))));
  $('focus-apply').disabled=!focusUnits.length;
 }
 function openFocusSelector(){selectorFocus=document.activeElement;focusCourse=course;focusUnits=[...selected];focusStage='course';renderFocusSelector();$('focus-dialog').showModal();if(walkthroughActive&&walkthroughStep===0){walkthroughStep=1;renderWalkthrough();}}
@@ -131,16 +135,17 @@ function openMenu(){
  });
  $('brand').setAttribute('aria-expanded','true');dialog.showModal();
 }
-function unitPicker(onchange) { return el('select',{'aria-label':'Study unit',onchange:e=>onchange(Number(e.target.value))},selected.map(n=>el('option',{value:n},`Unit ${n}: ${course.units[n-1].title}`))); }
-function examples(unit) { const generated=templates.filter(t=>t.courseId===course.id&&t.unit===unit).slice(0,2).map(t=>instantiate(t,`guide-${unit}`));return generated.length?generated:deck({courseId:course.id,units:[unit],seed:`guide-${unit}`},2); }
+function unitPicker(onchange) { return el('select',{'aria-label':course.format==='portfolio'?'Study section':'Study unit',onchange:e=>onchange(Number(e.target.value))},selected.map(n=>el('option',{value:n},`${course.format==='portfolio'?'Section':'Unit'} ${n}: ${course.units[n-1].title}`))); }
+function examples(unit) { return []; }
 function studyView(unit=selected[0], tab='guide',cardIndex=0,flipped=false) {
+ if(tab!=='written'){bankClient?.close();bankClient=null;}
  view='study'; const u=course.units[unit-1], qs=examples(unit), g=guideFor(course,u,qs);
  const picker=unitPicker(n=>studyView(n,tab));picker.value=String(unit);
  const tabs=el('div',{class:'tabs'},['guide','cards','written'].map(t=>button({guide:'Unit guide',cards:'Flashcards',written:'Free response'}[t],()=>studyView(unit,t),{'aria-pressed':tab===t})));
  const content=el('section',{class:'panel reading'});
- if(tab==='guide') content.append(el('span',{class:'badge'},'Draft guide'),el('h2',{},u.title),el('p',{},g.text),el('h3',{},'Unit checklist'),el('ul',{},u.topics.map(t=>el('li',{},`${t.id} ${t.name}`))),el('h3',{},'Worked examples'),...qs.map(q=>el('div',{class:'example'},el('p',{},richText(q.prompt,{math:q.courseId!=='apush'})),solutionView(q))),el('p',{class:'source'},el('a',{href:g.source,target:'_blank',rel:'noopener'},'Official course framework')));
+ if(tab==='guide') content.append(el('span',{class:'badge'},'Study guide'),el('h2',{},u.title),el('p',{},g.text),el('h3',{},'Unit checklist'),el('ul',{},u.topics.map(t=>el('li',{},`${t.id} ${t.name}`))),el('p',{class:'source'},el('a',{href:g.source,target:'_blank',rel:'noopener'},'Official course framework')));
  if(tab==='cards') {
-  const sources=pool(course.id,[unit]); const cards=[...recallCards(course.id,unit),...sources.map((q,i)=>q.build?instantiate(q,`card-${i}`):q)];
+  const cards=recallCards(course.id,unit);
   const index=cardIndex%cards.length,q=cards[index];
   if(!q) content.append(el('p',{},'No cards have been authored for this unit yet.'));
   else {
@@ -151,21 +156,29 @@ function studyView(unit=selected[0], tab='guide',cardIndex=0,flipped=false) {
   }
  }
  if(tab==='written') {
-  const w=writtenFor(course,u,qs[0]),area=el('textarea',{'aria-label':'Your written response',placeholder:'Build your response here. This text stays in this page and is not submitted.'});
-  const rubric=el('div',{hidden:true});
-  rubric.append(el('h3',{},'Self-review checklist'),el('p',{class:'muted'},'Practice rubric, not an official AP score. This does not affect game scores.'),el('div',{class:'rubric'},w.rubric.map(text=>el('label',{},el('input',{type:'checkbox'}),text))),el('h3',{},'Worked answer / planning outline'),el('p',{},w.sample));
-  content.append(el('h2',{},'Free-response practice'),el('p',{class:'question'},richText(w.prompt,{math:course.id!=='apush'})),area,button('Open rubric & worked answer',()=>{rubric.hidden=false;rubric.scrollIntoView({block:'nearest'});}),rubric);
+  content.append(el('h2',{},'Free-response practice'),el('p',{class:'muted'},'A prompt from the shared question bank. Your writing stays on this device.'),el('p',{},'Loading a prompt…'));
+  const contextCourse=course,client=createQuestionBankClient(config.multiplayerOrigin,CONTENT_VERSION);bankClient?.close();bankClient=client;
+  client.batch({courseId:course.id,units:[unit],count:1,type:'free_response',seed:crypto.randomUUID()}).then(([q])=>{
+   if(course!==contextCourse||view!=='study'||Number(document.querySelector('.filters select')?.value||unit)!==unit)return;
+   const area=el('textarea',{'aria-label':'Your written response',placeholder:'Build your response here. This text stays on this device.'});
+   const reveal=button('Open self-review rubric',async()=>{
+    reveal.disabled=true;try{const result=await client.reveal(q);const rubric=el('div',{class:'rubric'},(result.rubric||[]).map(item=>el('label',{},el('input',{type:'checkbox'}),typeof item==='string'?item:`${item.criterion}${item.points?` · ${item.points} points`:''}`)));
+     content.append(el('h3',{},'Self-review'),el('p',{class:'muted'},'Compare your response with the rubric. This does not affect dive scores.'),rubric,result.explanation?el('div',{class:'solution'},el('h3',{},'Worked explanation'),richText(result.explanation,{math:course.id!=='apush'})):null);
+    }catch(error){notify(error.message);reveal.disabled=false;}
+   });
+   content.replaceChildren(el('h2',{},'Free-response practice'),q.stimulus?el('blockquote',{},typeof q.stimulus==='string'?q.stimulus:JSON.stringify(q.stimulus)):null,el('p',{class:'question'},richText(q.prompt,{math:course.id!=='apush'})),...(q.parts||[]).map(part=>el('p',{},el('strong',{},`${part.id}. `),richText(part.prompt,{math:course.id!=='apush'}))),q.diagram?diagramView(q.diagram):null,q.plot?bankPlotView(q.plot):null,q.table?bankTableView(q.table):null,...bankMediaViews(q.media),area,reveal);
+  }).catch(error=>{if(course===contextCourse&&view==='study')content.replaceChildren(el('h2',{},'Free-response practice'),el('p',{class:'preview'},error.message));});
  }
  show(...header(`${course.short}: study`),u.examAssessed===false?el('p',{class:'preview'},'Supplemental unit: College Board lists this content as not assessed on the AP Exam.'):null,el('div',{class:'filters'},picker),tabs,content);
 }
 function topicPicker() {
- const available=pool(course.id,selected), ids=new Set(available.map(q=>q.topic));
- return el('select',{'aria-label':'Practice topic',id:'topic'},el('option',{value:''},'All available topics'),course.units.filter(u=>selected.includes(u.number)).flatMap(u=>u.topics.filter(t=>ids.has(t.id)).map(t=>el('option',{value:t.id},`${t.id} ${t.name}`))));
+ const ids=new Set();for(const unit of selected)for(const [id,counts] of Object.entries(questionBankCoverage.topics?.[course.id]?.[unit]||{}))if(counts.mcq)ids.add(id);
+ return el('select',{'aria-label':'Practice topic',id:'topic'},el('option',{value:''},'All available topics'),[...ids].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(id=>{const label=course.units.flatMap(unit=>unit.topics).find(topic=>topic.id===id)?.name;return el('option',{value:id},label?`${id} · ${label}`:`AP topic ${id}`);}));
 }
 function practiceMenu() {
  view='practice-menu'; const picker=topicPicker();
  const missed=Object.values(profile.questions).filter(q=>q.courseId===course.id&&selected.includes(q.unit)&&q.missed).map(q=>q.questionId);
- show(...header(`${course.short}: practice`),el('section',{class:'panel'},el('h2',{},'Find your footing'),el('p',{},'Questions are drawn from your selected units. Choose a topic to focus your practice; every answer comes with an explanation.'),el('label',{for:'topic'},'Topic'),el('div',{class:'filters'},picker),el('div',{class:'row'},button('Begin practice',()=>start('practice',{topic:picker.value}),{class:'primary'}),button(`Review missed (${missed.length})`,()=>start('review',{reviewIds:missed}),{disabled:!missed.length}),button('Free response',()=>studyView(selected[0],'written')))),el('p',{class:'muted'},'Only topics with authored questions appear in the filter.'));
+ show(...header(`${course.short}: practice`),el('section',{class:'panel'},el('h2',{},'Find your footing'),el('p',{},'Practice questions come from the shared course bank. Each answer is checked on the server and followed by a worked explanation.'),el('label',{for:'topic'},'Topic'),el('div',{class:'filters'},picker),el('div',{class:'row'},button('Begin practice',()=>start('practice',{topic:picker.value}),{class:'primary'}),button(`Review missed (${missed.length})`,()=>start('review',{reviewIds:missed}),{disabled:!missed.length}),button('Free response',()=>studyView(selected[0],'written')))),el('p',{class:'muted'},'Topic IDs follow the imported question set.'));
 }
 function playView() {
  view='play';
@@ -174,16 +187,29 @@ function playView() {
  }
  const live=el('button',{type:'button',class:'live-mode',onclick:roomsView},el('span',{class:'activity-icon'},icon('race')),el('span',{class:'mode-copy'},el('strong',{},'Live dive race'),el('small',{},'Same questions. Your own pace. Join with a room code.')),el('span',{class:'live-tag'},'2–20 players'));
  show(...header(`${course.short}: dive`),el('p',{class:'page-description'},'Pick your pace. Every dive includes worked solutions.'),
- el('section',{class:'dive-launch','aria-label':'Featured dives'},mode('standard','Standard dive','Seven questions. No time pressure.','7',true)),
+ el('section',{class:'dive-launch','aria-label':'Featured dives'},mode('standard','Standard dive',`${standardLength()} questions. No time pressure.`,String(standardLength()),true)),
  el('section',{class:'solo-modes','aria-label':'More solo modes'},mode('endless','Endless dive','Keep going. Surface whenever you like.','∞'),mode('survival','Survival','Three lives. Make each answer count.','3 lives'),mode('timed','Timed challenge','Three minutes to go as deep as you can.','3:00')),
- el('section',{class:'race-section','aria-label':'Play with friends'},el('h2',{},'Dive together'),live));
+ course.raceEnabled?el('section',{class:'race-section','aria-label':'Play with friends'},el('h2',{},'Dive together'),live):null);
 }
 function start(mode, options={}) {
- clearInterval(timer); const date=new Date().toISOString().slice(0,10), seed=mode==='daily'?`${CONTENT_VERSION}:daily:${date}:${course.id}:${[...selected].sort((a,b)=>a-b).join(',')}`:crypto.randomUUID();
- run={ mode, options:{courseId:course.id,units:[...selected],seed,includeConcepts:true,...options},index:0,correct:0,points:0,lives:3,logs:[],answered:false,ended:false,deadline:mode==='timed'?Date.now()+180000:null,date };
- if(!questionAt(run.options,0)) return notify('No matching questions yet. Choose another topic or unit.');
- view='game'; depth=0; questionView();
- if(run.deadline) timer=setInterval(()=>{if(run.ended)return;const remaining=Math.max(0,Math.ceil((run.deadline-Date.now())/1000));const clock=$('clock');if(clock)clock.textContent=`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`;if(!remaining)finish(false);},250);
+ clearInterval(timer);bankClient?.close();const date=new Date().toISOString().slice(0,10),seed=mode==='daily'?`${CONTENT_VERSION}:daily:${date}:${course.id}:${[...selected].sort((a,b)=>a-b).join(',')}`:crypto.randomUUID();
+ const limit=['standard','daily'].includes(mode)?Math.min(7,bankQuestionCount(course,selected,options.topic||'')):mode==='review'?Math.min(10,options.reviewIds?.length||0):null;
+ if(limit===0)return notify(mode==='review'?'No missed questions from the updated bank are available.':'No questions are available for that selection.');
+ run={mode,options:{courseId:course.id,units:[...selected],seed,...options},limit,index:0,correct:0,points:0,lives:3,logs:[],questions:[],batch:0,answered:false,ended:false,deadline:null,date};
+ view='game';depth=0;show(el('section',{class:'panel'},el('p',{class:'muted'},'Preparing your dive'),el('h1',{},course.short),el('p',{},'Loading questions from the shared bank…')));
+ const current=run;
+ (async()=>{
+  try{bankClient=createQuestionBankClient(config.multiplayerOrigin,CONTENT_VERSION);const count=limit||10;const batch=await fetchBankBatch(current,count);if(run!==current||current.ended)return;current.questions.push(...batch);
+   if(!current.questions.length)throw Error('No matching questions are available. Choose another unit or topic.');
+   if(mode==='timed')current.deadline=Date.now()+180000;questionView();
+   if(current.deadline)timer=setInterval(()=>{if(run!==current||current.ended)return;const remaining=Math.max(0,Math.ceil((current.deadline-Date.now())/1000));const clock=$('clock');if(clock)clock.textContent=`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`;if(!remaining)finish(false);},250);
+  }catch(error){if(run!==current)return;current.ended=true;run=null;bankClient?.close();bankClient=null;notify(error.message);playView();}
+ })();
+}
+async function fetchBankBatch(current,count=10){
+ const options=current.options,exclude=options.reviewIds?[]:current.questions.slice(-50).map(q=>q.id);
+ const list=await bankClient.batch({courseId:options.courseId,units:options.units,topic:options.topic||'',count,excludeIds:exclude,questionIds:options.reviewIds?.slice(0,count)||[],seed:`${options.seed}:${current.batch++}`,type:'mcq'});
+ return list;
 }
 function descendThen(next){
  const target=run.points*10;
@@ -192,32 +218,40 @@ function descendThen(next){
  $('descent-label').textContent='DESCENDING';$('descent-gain').textContent=`+${Math.round(target-descent.from).toLocaleString()} m`;$('descent').hidden=false;document.body.classList.add('descending');
  descentTimer=setTimeout(()=>{descent=null;$('descent').hidden=true;document.body.classList.remove('descending');if(run===current&&!run.ended)next();},1150);
 }
-function questionView() {
- const q=questionAt(run.options,run.index);run.q=q;run.answered=false;
- const count=['standard','daily'].includes(run.mode)?7:null;
+async function questionView() {
+ const current=run;if(!current||current.ended)return;
+ if(!current.questions[current.index]){
+  show(el('section',{class:'panel'},el('p',{class:'muted'},'Loading another set'),el('h1',{},course.short),el('p',{},'Questions remain on the server until they are needed.')));
+  try{const batch=await fetchBankBatch(current,10);if(run!==current||current.ended)return;if(!batch.length)throw Error('No more questions are available for this selection.');current.questions.push(...batch);}catch(error){if(run!==current)return;notify(error.message);finish(false);return;}
+ }
+ const q=current.questions[current.index];current.q=q;current.answered=false;
+ const count=['standard','daily','review'].includes(run.mode)?run.limit:null;
  const dots=el('div',{class:'dots','aria-label':'Round progress'},Array.from({length:count||7},(_,i)=>el('span',{class:`dot ${i===run.index%(count||7)?'active':run.logs[i]?.result.correct?'good':run.logs[i]?'bad':''}`})));
  const middle=el('div',{class:'hud-center'},dots,el('small',{},`PROMPT ${run.index+1}${count?` OF ${count}`:''}`));
  const hud=el('div',{class:'hud'},el('div',{class:'depth'},el('small',{},'DEPTH'),el('strong',{id:'hud-depth','data-long':run.points*10>=10000},run.points*10,el('span',{class:'depth-unit'},'m'))),middle,el('div',{class:'hud-score'},el('small',{},'SCORE'),el('strong',{id:'hud-correct'},run.points)));
  const clock=el('span',{id:'clock',class:'clock'},run.mode==='timed'?'3:00':run.mode==='survival'?'♥'.repeat(run.lives):'∞');
  const panel=el('section',{class:'question-panel'},el('div',{class:'q-meta'},el('span',{},`${course.short.toUpperCase()} · UNIT ${q.unit}`),clock));
- if(q.stimulus)panel.append(el('div',{class:'stimulus'},el('blockquote',{},q.stimulus),el('p',{class:'source'},el('a',{href:q.source.url,target:'_blank',rel:'noopener'},q.source.title))));
+ if(q.stimulus)panel.append(el('div',{class:'stimulus'},el('blockquote',{},typeof q.stimulus==='string'?q.stimulus:JSON.stringify(q.stimulus)),el('p',{class:'source'},q.source?.url?el('a',{href:q.source.url,target:'_blank',rel:'noopener'},q.source.title):q.source?.title||'Cramillion practice')));
  panel.append(el('h1',{class:'question'},richText(q.prompt,{math:q.courseId!=='apush'})));
  if(q.diagram)panel.append(diagramView(q.diagram));
- panel.append(el('p',{class:'subprompt'},q.choices?'Choose your answer, then dive.':q.answer.sigFigs?`Use ${q.answer.sigFigs} significant figures.`:'Enter your mathematical answer. Equivalent forms are accepted.'));
+ if(q.plot)panel.append(bankPlotView(q.plot));if(q.table)panel.append(bankTableView(q.table));panel.append(...bankMediaViews(q.media));
+ panel.append(el('p',{class:'subprompt'},'Choose your answer, then dive.'));
  const feedback=el('div',{'aria-live':'polite'}),inputs=el('div',{class:'answer-dock'});let editor;
- const submit=raw=>{
+ const submit=async raw=>{
   if(run.answered||run.ended)return;
   if(run.deadline&&Date.now()>=run.deadline){finish(false);return;}
   if(!String(raw).trim())return notify('Enter an answer first.');
-  if(raw!=='Skipped'&&q.answer.type==='number'&&!Number.isFinite(numeric(raw)))return notify('Check your expression: use matching brackets and fill every fraction, power, or root.');
-  if(raw!=='Skipped'&&q.answer.type==='expression')try{parse(raw,q.answer.vars||['x']);}catch{return notify('Check your expression: use matching brackets and fill every fraction, power, or root.');}
-  run.answered=true;const result=grade(q,raw);run.correct+=Number(result.correct);run.points+=result.points;if(!result.correct)run.lives--;
+  run.answered=true;for(const item of inputs.querySelectorAll('button,input'))item.disabled=true;feedback.textContent='Checking answer…';panel.append(feedback);
+  let response;try{response=await bankClient.grade(q,raw);if(run!==current||run.ended)return;if(response.questionId!==q.id)throw Error('The grader returned a different question.');}
+  catch(error){if(run!==current||run.ended)return;run.answered=false;feedback.remove();for(const item of inputs.querySelectorAll('button,input'))item.disabled=false;notify(error.message);return;}
+  const solved={...q,answer:response.answer,explanation:response.explanation},result={correct:response.correct===true,points:response.points||0,message:response.message||'Answer checked.'};
+  run.correct+=Number(result.correct);run.points+=result.points;if(!result.correct)run.lives--;
   $('hud-correct').textContent=String(run.points);if(run.mode==='survival')$('clock').textContent=run.lives?'♥'.repeat(run.lives):'No lives left';
-  record(profile,q,result);persist();tone(result.correct,profile.settings.sound);run.logs.push({q,raw,result});editor?.disable();inputs.hidden=true;
+  record(profile,solved,result);persist();tone(result.correct,profile.settings.sound);run.logs.push({q:solved,raw,result});editor?.disable();inputs.hidden=true;
   panel.classList.add('answered');feedback.className=`feedback ${result.correct?'good':''}`;
   const next=button(run.mode==='survival'&&run.lives===0?'See results':count&&run.index===count-1?'See results':'Continue descent',()=>descendThen(()=>{if((count&&run.index+1>=count)||(run.mode==='survival'&&run.lives<=0))finish(true);else{run.index++;questionView();}}),{class:'primary descend-button'});
   const tier=result.correct?'ONE IN A KRILLION':result.points?'PARTIAL CREDIT':'NOT QUITE';
-  feedback.append(el('div',{class:'result-head'},el('div',{},el('strong',{class:'tier'},tier),el('small',{},result.message)),el('strong',{class:'points'},`+${result.points}`)),solutionView(q,{raw,result,progressive:true}),next);
+  feedback.replaceChildren(el('div',{class:'result-head'},el('div',{},el('strong',{class:'tier'},tier),el('small',{},result.message)),el('strong',{class:'points'},`+${result.points}`)),solutionView(solved,{raw,result,progressive:true}),next);
   panel.append(feedback);announce(`${result.message} ${result.points} points.`);next.focus();
  };
  if(q.choices){
@@ -225,14 +259,13 @@ function questionView() {
   const choices=el('div',{class:'choices'},q.choices.map((c,i)=>button('',e=>{chosen=c.id;for(const b of choices.children)b.setAttribute('aria-pressed',String(b===e.currentTarget));check.disabled=false;},{'aria-pressed':false,'aria-label':c.label})));
   [...choices.children].forEach((b,i)=>b.append(el('span',{class:'choice-letter'},String.fromCharCode(65+i)),el('span',{},richText(q.choices[i].label,{math:q.courseId!=='apush'}))));inputs.append(choices,check);
  }else{editor=createMathInput({question:q,onSubmit:submit});inputs.append(editor.element);}
- const hint=el('div',{class:'hint-box',hidden:true});
- inputs.append(el('div',{class:'hintline'},el('span',{},q.answer.sigFigs?'Include trailing zeros where needed.':'Untimed · work at your own pace'),button('Hint',()=>{hint.hidden=!hint.hidden;if(!hint.hidden)hint.replaceChildren(richText(solutionSteps(q)[0],{math:q.courseId!=='apush'}));},{class:'text-button'}),button('Skip prompt',()=>submit('Skipped'),{class:'text-button'})),hint);
+ inputs.append(el('div',{class:'hintline'},el('span',{},'Untimed · work at your own pace'),button('Skip prompt',()=>submit('Skipped'),{class:'text-button'})));
  const zone=run.points*10<2000?'SUNLIGHT ZONE':run.points*10<5000?'TWILIGHT ZONE':'MIDNIGHT ZONE';
  show(hud,el('div',{class:'game-navigation'},el('span',{},course.short),button('Surface & review',()=>finish(false),{class:'compact'})),panel,el('p',{class:'scene-status'},`${zone} · ${(run.points*10).toLocaleString()} M`),inputs);
 }
 function finish(complete) {
- if(!run||run.ended)return;run.ended=true;clearInterval(timer);clearTimeout(descentTimer);descent=null;$('descent').hidden=true;document.body.classList.remove('descending');depth=run.points*10;view='results';
- const perfect=run.logs.length===7&&run.correct===7&&['standard','daily'].includes(run.mode);
+ if(!run||run.ended)return;run.ended=true;clearInterval(timer);clearTimeout(descentTimer);descent=null;$('descent').hidden=true;document.body.classList.remove('descending');depth=run.points*10;view='results';bankClient?.close();bankClient=null;
+ const perfect=run.logs.length===run.limit&&run.correct===run.limit&&['standard','daily'].includes(run.mode);
  if(run.logs.length){profile.runs.push({mode:run.mode,courseId:course.id,units:[...run.options.units],date:run.date,n:run.logs.length,correct:run.correct,depth:run.points*10,perfect,complete:complete||run.mode==='timed'});profile.runs=profile.runs.slice(-500);persist();}
  show(el('section',{class:'panel summary'},el('p',{class:'muted'},perfect?'Perfect dive!':'Back at the surface'),el('h1',{},'A little deeper. A little wiser.'),el('div',{class:'big-depth'},`${(run.points*10).toLocaleString()} m`),el('p',{},`${run.correct} correct out of ${run.logs.length} answered`),el('div',{class:'row'},button('Dive again',()=>start(run.mode),{class:'primary'}),button('Choose mode',playView),button('Study these units',()=>studyView()))),el('h2',{},'Your dive log'),run.logs.map(({q,raw,result})=>el('details',{class:'review-item'},el('summary',{},`${result.correct?'✓':result.points?'½':'×'} `,richText(q.prompt,{math:q.courseId!=='apush'})),el('p',{},'Your answer: ',richText(q.choices?q.choices.find(c=>c.id===raw)?.label||raw:raw,{math:q.courseId!=='apush'})),solutionView(q,{raw,result}))),el('p',{class:'muted'},'Results saved on this device when browser storage is available.'));
 }

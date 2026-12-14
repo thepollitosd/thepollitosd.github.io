@@ -1,20 +1,28 @@
 import { CONTENT_VERSION, getCourse } from '../content/catalog.js';
-import { deck } from './questions.js';
 import { grade, publicQuestion } from './grading.js';
 export const RACE_MS=600000, IDLE_MS=1800000;
 export function validateSelection(courseId, units) {
  const c=getCourse(courseId);
  if(!c||!Array.isArray(units)||!units.length||units.length>c.units.length||new Set(units).size!==units.length||units.some(n=>!Number.isInteger(n)||n<1||n>c.units.length))throw Error('Choose valid course units.');
+ if(c.raceEnabled===false)throw Error('Live races are not available for this course.');
 }
 export function validateName(name) {
  if(typeof name!=='string'||!name.trim()||name.trim().length>20||/[\u0000-\u001f\u007f]/.test(name))throw Error('Use a nickname of 1–20 visible characters.');
  return name.trim();
 }
-export function createRoom({code,courseId,units,seed,now=Date.now()}) {
+export function createRoom({code,courseId,units,seed,questions,now=Date.now()}) {
  validateSelection(courseId,units);
- const questions=deck({courseId,units,seed,includeConcepts:false},10);
+ if(!Array.isArray(questions)||questions.length<10)throw Error('The updated question bank could not fill this race.');
+ const raceQuestions=questions.slice(0,10).map(q=>{
+  if(!q.choices)return q;
+  // Fixed question records commonly use choice id "0" as the correct key.
+  // Give race choices independent opaque IDs so that convention cannot be
+  // exploited by submitting a known ID without reading the question.
+  const ids=new Map(q.choices.map(choice=>[choice.id,crypto.randomUUID()]));
+  return {...q,choices:q.choices.map(choice=>({...choice,id:ids.get(choice.id)})),answer:{...q.answer,value:ids.get(q.answer.value)}};
+ });
  if(questions.length!==10)throw Error('Not enough questions for this selection.');
- return {code,courseId,units,version:CONTENT_VERSION,seed,questions,players:[],status:'lobby',lastActivity:now,deadline:null};
+ return {code,courseId,units,version:CONTENT_VERSION,seed,questions:raceQuestions,players:[],status:'lobby',lastActivity:now,deadline:null};
 }
 export function addPlayer(room,{id,token,name,version},now=Date.now()) {
  if(version!==room.version)throw Error('Content version mismatch. Refresh Cramillion before joining.');

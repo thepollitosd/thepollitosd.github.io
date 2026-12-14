@@ -54,7 +54,7 @@ test('expression equivalence and specific partial-credit steps preserve competit
 });
 test('dedicated recall cards, fixed concepts, source-based history sets and written exemplars exist',()=>{
  let cards=0;for(const c of courses)for(const u of c.units){const items=recallCards(c.id,u.number);assert.equal(items.length,4);assert.ok(items.every(q=>q.prompt&&q.explanation));cards+=items.length;}
- assert.equal(cards,courses.reduce((n,c)=>n+c.units.length*4,0));assert.equal(conceptQuestions.length,courses.filter(c=>c.id!=='apush').reduce((n,c)=>n+c.units.length*4+c.units.reduce((sum,u)=>sum+u.topics.length,0),0));assert.equal(historyWritten.length,9);assert.ok(historyWritten.every(([p,a])=>p.length>20&&a.length>300));
+ assert.equal(cards,courses.reduce((n,c)=>n+c.units.length*4,0));assert.equal(conceptQuestions.length,courses.filter(c=>c.id!=='apush').reduce((n,c)=>n+c.units.length*4+(['stats','apes','psych','art2d','drawing','art3d','lang','lit','chinese','french','latin','spanish','arthistory','musictheory'].includes(c.id)?0:c.units.reduce((sum,u)=>sum+u.topics.length,0)),0));assert.equal(historyWritten.length,9);assert.ok(historyWritten.every(([p,a])=>p.length>20&&a.length>300));
  for(let unit=1;unit<=9;unit++){const qs=historyQuestions.filter(q=>q.unit===unit);assert.ok(qs.length>=100);assert.ok(qs.some(q=>q.stimulus&&q.source.url.startsWith('https://')));}
  for(let unit=1;unit<=9;unit++){const qs=worldHistoryQuestions.filter(q=>q.unit===unit);assert.ok(qs.length>=12,`AP World unit ${unit} needs a topic bank and source set`);assert.ok(qs.filter(q=>q.stimulus).length>=6);for(const topic of courses.find(c=>c.id==='apworld').units[unit-1].topics)assert.ok(qs.some(q=>q.topic===topic.id),`AP World ${topic.id} has no fixed question`);assert.ok(qs.every(q=>q.explanation.length>50&&q.source.url.startsWith('https://')&&q.choices.length===4));}
  for(const q of conceptQuestions)assert.equal(grade(q,'0').correct,true);
@@ -73,8 +73,8 @@ test('independent reference calculations for representative families',()=>{
  assert.equal(fixed('chem-buffer',0).answer.value,3);
 });
 test('course inventories, unique APUSH prompts, choices, and coverage report',()=>{
- assert.deepEqual(courses.map(c=>c.units.length),[10,8,9,8,4,9,5,6,8,7,4,5,9]);
- assert.deepEqual(courses.map(c=>c.id),['calc','calca','chem','bio','precalc','apworld','apgov','macro','physics1','physicscm','csa','csp','apush']);
+ assert.deepEqual(courses.map(c=>c.units.length),[10,8,9,8,4,9,5,6,8,7,4,5,9,5,9,5,2,2,2,9,9,6,6,6,6,10,8]);
+ assert.deepEqual(courses.map(c=>c.id),['calc','calca','chem','bio','precalc','apworld','apgov','macro','physics1','physicscm','csa','csp','apush','stats','apes','psych','art2d','drawing','art3d','lang','lit','chinese','french','latin','spanish','arthistory','musictheory']);
  assert.deepEqual(courses.find(c=>c.id==='bio').units.map(u=>u.topics.length),[7,10,5,6,5,8,12,7]);
  assert.deepEqual(courses.find(c=>c.id==='precalc').units.map(u=>u.topics.length),[14,15,15,14]);
  for(const q of conceptQuestions){const unit=courses.find(c=>c.id===q.courseId).units[q.unit-1];assert.ok(unit.topics.some(topic=>topic.id===q.topic),q.id);}
@@ -106,6 +106,8 @@ test('room authorization, selection, limits, version matching, same deck and hid
  for(let i=2;i<20;i++)addPlayer(room,{id:`p${i}`,token:`s${i}`,name:`Player ${i}`,version:CONTENT_VERSION},0);
  assert.throws(()=>addPlayer(room,{id:'last',name:'Last',version:CONTENT_VERSION}));startRace(room,'p0',0);
  const a=publicState(room,'p0'),b=publicState(room,'p1');assert.deepEqual(a.questions,b.questions);assert.ok(!JSON.stringify(a).includes('secret0'));assert.ok(!('answer' in a.questions[0]));assert.ok(!('solutions' in a));assert.ok(!('explanation' in a.questions[0]));
+ for(const key of ['id','templateId','seed'])assert.ok(!(key in a.questions[0]),`${key} must stay on the server during a race`);
+ for(const q of a.questions)if(q.choices){assert.ok(q.choices.every(choice=>/^[0-9a-f-]{36}$/.test(choice.id)));assert.ok(!q.choices.some(choice=>choice.id==='0'));}
  assert.throws(()=>addPlayer(room,{id:'late',name:'Late',version:CONTENT_VERSION}));
 });
 test('race submits once in order, ties on accuracy, finishes when all answer, reveals solutions only at end',()=>{

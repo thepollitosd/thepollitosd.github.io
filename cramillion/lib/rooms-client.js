@@ -1,6 +1,7 @@
 import { config } from '../config.js';
 import { CONTENT_VERSION } from '../content/catalog.js';
 import { diagramView } from './diagrams.js';
+import { bankTableView, bankPlotView, bankMediaViews } from './question-visuals.js';
 import {richText,solutionView} from './presentation.js';
 import {createMathInput} from './math-input.js';
 let socket=null,retryTimer=null,heartbeat=null,active=false,credentials=null,renderState=null,lastState=null,pendingAnswer=false,retries=0;
@@ -73,7 +74,8 @@ export function mountRooms({main,el,button,course,units,back,notify,onDepth}){
   if(oldPanel&&oldIndex===state.answered){container.append(oldPanel);if(!pendingAnswer)for(const n of oldPanel.querySelectorAll('input,button'))n.disabled=false;if(oldPanel.contains(oldFocus))oldFocus.focus({preventScroll:true});return;}
   const q=state.questions[state.answered],answerPanel=el('section',{class:'question-panel','data-index':state.answered},el('h2',{class:'question'},richText(q.prompt,{math:q.courseId!=='apush'})));
   if(q.diagram)answerPanel.append(diagramView(q.diagram));
-  if(q.stimulus)answerPanel.append(el('blockquote',{},q.stimulus),el('p',{class:'source'},el('a',{href:q.source.url,target:'_blank',rel:'noopener'},q.source.title)));
+  if(q.plot)answerPanel.append(bankPlotView(q.plot));if(q.table)answerPanel.append(bankTableView(q.table));answerPanel.append(...bankMediaViews(q.media));
+  if(q.stimulus)answerPanel.append(el('blockquote',{},q.stimulus),el('p',{class:'source'},q.source?el('a',{href:q.source.url,target:'_blank',rel:'noopener'},q.source.title):'Original practice text'));
   function answer(raw){if(pendingAnswer||!String(raw).trim())return;pendingAnswer=send({type:'answer',index:state.answered,answer:String(raw)});if(pendingAnswer)for(const n of answerPanel.querySelectorAll('button,input'))n.disabled=true;}
   if(q.choices)answerPanel.append(el('div',{class:'choices'},q.choices.map(c=>button(c.label,()=>answer(c.id)))));
   else{const editor=createMathInput({question:q,onSubmit:answer,label:'Race answer',submitLabel:'Submit answer'});answerPanel.append(editor.element);}

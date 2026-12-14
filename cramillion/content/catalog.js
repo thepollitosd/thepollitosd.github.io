@@ -1,5 +1,10 @@
 import { editorial } from './reviews.js';
-export const CONTENT_VERSION = '2026.12.13-preview.8';
+import { statisticsUnits } from './statistics.js';
+import { environmentalUnits } from './environmental-science.js';
+import { psychologyUnits } from './psychology.js';
+import { artDesignUnits } from './art-design.js';
+import { additionalUnits } from './additional-courses.js';
+export const CONTENT_VERSION = '2026.12.14-bank.1';
 export const FRAMEWORK_CHECKED = '2026-12-13';
 // Topic outlines are an authoring inventory, not a certification of complete coverage.
 const calculus = [
@@ -111,7 +116,7 @@ const csp = [
  ['Impact of Computing','Beneficial and harmful effects|Bias and equity|Intellectual property|Digital divide|Computing innovations and society']
 ];
 function course(id, name, short, tint, units, skills, edition, source) {
- return { id, name, short, tint, framework: { edition, checked: FRAMEWORK_CHECKED, source }, skills, units: units.map(([title, topics], i) => ({ number: i + 1, title, examAssessed: !((id==='precalc'&&i===3)||(id==='csp'&&i===4)), review: 'draft', materials:{guide:'draft',cards:'draft',written:'draft'}, topics: topics.split('|').map((name,j) => ({ id: `${i+1}.${j+1}`, name, review: 'draft', familiesReviewed: false, requiredFamilies: [] })) })) };
+ return { id, name, short, tint, format:['art2d','drawing','art3d'].includes(id)?'portfolio':'course', raceEnabled:!['psych','art2d','drawing','art3d','lang','lit','chinese','french','latin','spanish','arthistory','musictheory'].includes(id), framework: { edition, checked: FRAMEWORK_CHECKED, source }, skills, units: units.map(([title, topics], i) => ({ number: i + 1, title, examAssessed: !((id==='precalc'&&i===3)||(id==='csp'&&i===4)), review: 'draft', materials:{guide:'draft',cards:'draft',written:'draft'}, topics: topics.split('|').map((name,j) => ({ id: `${i+1}.${j+1}`, name, review: 'draft', familiesReviewed: false, requiredFamilies: [] })) })) };
 }
 export const courses = [
  course('calc','AP Calculus BC','Calculus BC','#48dcec',calculus,['Processes','Representations','Justification','Communication'],'AP Calculus AB/BC CED; 2026–27 clarifications','https://apcentral.collegeboard.org/courses/ap-calculus-bc'),
@@ -126,7 +131,21 @@ export const courses = [
  course('physicscm','AP Physics C: Mechanics','Physics C: Mechanics','#90a8ff',physicsCMech,['Creating Representations','Mathematical Routines','Scientific Questioning and Argumentation'],'AP Physics C: Mechanics CED; revised framework for 2025–26','https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics'),
  course('csa','AP Computer Science A','Computer Science A','#f3a2b7',csa,['Design Code','Develop Code','Analyze Code','Document Code and Computing Systems'],'AP Computer Science A CED; current framework','https://apcentral.collegeboard.org/courses/ap-computer-science-a'),
  course('csp','AP Computer Science Principles','Computer Science Principles','#f0cf81',csp,['Computational Thinking Practices'],'AP Computer Science Principles CED; effective Fall 2023; redesign announced for 2027–28','https://apcentral.collegeboard.org/courses/ap-computer-science-principles'),
- course('apush','AP US History','US History','#ffc979',history,['Developments and processes','Sourcing and situation','Claims and evidence','Contextualization','Making connections','Argumentation'],'AP US History CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-united-states-history')
+ course('apush','AP US History','US History','#ffc979',history,['Developments and processes','Sourcing and situation','Claims and evidence','Contextualization','Making connections','Argumentation'],'AP US History CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-united-states-history'),
+ course('stats','AP Statistics','Statistics','#f2b280',statisticsUnits,['Formulate Questions','Collect Data','Analyze Data','Interpret Results'],'AP Statistics CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-statistics'),
+ course('apes','AP Environmental Science','Environmental Science','#95ce8a',environmentalUnits,['Concept Explanation','Visual Representations','Text Analysis','Scientific Experiments','Data Analysis','Mathematical Routines','Environmental Solutions'],'AP Environmental Science CED; 2026–27 clarifications','https://apcentral.collegeboard.org/courses/ap-environmental-science'),
+ course('psych','AP Psychology','Psychology','#e8a1c6',psychologyUnits,['Concept Application','Research Methods and Design','Data Interpretation','Argumentation'],'AP Psychology CED; current framework','https://apcentral.collegeboard.org/courses/ap-psychology'),
+ course('art2d','AP 2-D Art and Design','2-D Art and Design','#e6af8d',artDesignUnits.art2d,['Inquiry and Investigation','Making Through Practice, Experimentation, and Revision','Communication and Reflection'],'AP Art and Design CED; portfolio assessment','https://apcentral.collegeboard.org/courses/ap-2-d-art-and-design'),
+ course('drawing','AP Drawing','Drawing','#c7b6ed',artDesignUnits.drawing,['Inquiry and Investigation','Making Through Practice, Experimentation, and Revision','Communication and Reflection'],'AP Art and Design CED; portfolio assessment','https://apcentral.collegeboard.org/courses/ap-drawing'),
+ course('art3d','AP 3-D Art and Design','3-D Art and Design','#e8c485',artDesignUnits.art3d,['Inquiry and Investigation','Making Through Practice, Experimentation, and Revision','Communication and Reflection'],'AP Art and Design CED; portfolio assessment','https://apcentral.collegeboard.org/courses/ap-3-d-art-and-design'),
+ course('lang','AP English Language and Composition','English Language','#d1a9ee',additionalUnits.lang,['Rhetorical Situation','Claims and Evidence','Reasoning and Organization','Style'],'AP English Language and Composition CED; teacher-selected unit themes','https://apcentral.collegeboard.org/courses/ap-english-language-and-composition'),
+ course('lit','AP English Literature and Composition','English Literature','#e7adc6',additionalUnits.lit,['Character','Setting','Structure','Narration','Figurative Language','Argumentation'],'AP English Literature and Composition CED','https://apcentral.collegeboard.org/courses/ap-english-literature-and-composition'),
+ course('chinese','AP Chinese Language and Culture','Chinese','#e4b68d',additionalUnits.chinese,['Interpretive Communication','Interpersonal Communication','Presentational Communication','Cultural Understanding'],'AP Chinese Language and Culture CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-chinese-language-and-culture'),
+ course('french','AP French Language and Culture','French','#a7c8ec',additionalUnits.french,['Interpretive Communication','Interpersonal Communication','Presentational Communication','Cultural Understanding'],'AP French Language and Culture CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-french-language-and-culture'),
+ course('latin','AP Latin','Latin','#d6c1a1',additionalUnits.latin,['Reading and Comprehending','Translating','Analyzing Texts','Contextualizing'],'AP Latin CED; Pliny and Vergil syllabus','https://apcentral.collegeboard.org/courses/ap-latin'),
+ course('spanish','AP Spanish Language and Culture','Spanish','#eeae89',additionalUnits.spanish,['Interpretive Communication','Interpersonal Communication','Presentational Communication','Cultural Understanding'],'AP Spanish Language and Culture CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-spanish-language-and-culture'),
+ course('arthistory','AP Art History','Art History','#c1b6e6',additionalUnits.arthistory,['Visual Analysis','Contextual Analysis','Comparison','Artistic Traditions'],'AP Art History CED; 10-unit sequence','https://apcentral.collegeboard.org/courses/ap-art-history'),
+ course('musictheory','AP Music Theory','Music Theory','#afd9dc',additionalUnits.musictheory,['Pitch and Rhythm','Harmony','Melody','Form','Aural Analysis'],'AP Music Theory CED; effective Fall 2026','https://apcentral.collegeboard.org/courses/ap-music-theory')
 ];
 export const getCourse = id => courses.find(c => c.id === id);
 for(const c of courses)for(const u of c.units){

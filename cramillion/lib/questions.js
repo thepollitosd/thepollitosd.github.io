@@ -2,10 +2,13 @@ import { templates, instantiate } from '../content/templates.js';
 import { historyQuestions } from '../content/history.js';
 import { worldHistoryQuestions } from '../content/world-history.js';
 import { conceptQuestions } from '../content/concepts.js';
+import { psychologyQuestions } from '../content/psychology.js';
+import { artDesignQuestions } from '../content/art-design.js';
+import { additionalQuestions } from '../content/additional-courses.js';
 import { CONTENT_VERSION } from '../content/catalog.js';
 import { seeded, shuffle } from './random.js';
 export function pool(courseId, units, topic = '', reviewIds = null, includeConcepts = true) {
- return [...templates, ...(includeConcepts?conceptQuestions.filter(q=>q.courseId!=='apworld'):[]), ...historyQuestions, ...worldHistoryQuestions].filter(q => q.courseId === courseId && units.includes(q.unit) && (!topic || q.topic === topic) && (!reviewIds || reviewIds.includes(q.id)));
+ return [...templates, ...(includeConcepts?conceptQuestions.filter(q=>q.courseId!=='apworld'):[]), ...historyQuestions, ...worldHistoryQuestions, ...psychologyQuestions, ...artDesignQuestions, ...additionalQuestions].filter(q => q.courseId === courseId && units.includes(q.unit) && (!topic || q.topic === topic) && (!reviewIds || reviewIds.includes(q.id)));
 }
 export function questionAt({courseId, units, seed, topic = '', reviewIds = null, includeConcepts = true}, index) {
  const available = pool(courseId, units, topic, reviewIds, includeConcepts);

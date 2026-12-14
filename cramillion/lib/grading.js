@@ -27,7 +27,10 @@ export function grade(question, raw) {
   return { correct, points: correct ? 100 : 0, message: correct ? 'Correct. Keep descending!' : 'Review the worked answer, then try another.' };
 }
 export function publicQuestion(q) {
-  const { id, templateId, version, seed, courseId, unit, topic, skill, prompt, choices, input, stimulus, diagram } = q;
+  // A race client needs the question, not the reproducibility keys. Keeping
+  // the template ID and seed server-side prevents direct replay of the local
+  // generator to read its answer before the race ends.
+ const { version, courseId, unit, topic, skill, prompt, choices, input, stimulus, diagram, plot, table, media, math } = q;
   const source=q.source?{title:q.source.title,url:q.source.url}:undefined;
-  return Object.fromEntries(Object.entries({ id, templateId, version, seed, courseId, unit, topic, skill, prompt, choices, input, stimulus, diagram, source }).filter(([, v]) => v !== undefined));
+ return Object.fromEntries(Object.entries({ version, courseId, unit, topic, skill, prompt, choices, input, stimulus, diagram, plot, table, media, math, source }).filter(([, v]) => v !== undefined));
 }
