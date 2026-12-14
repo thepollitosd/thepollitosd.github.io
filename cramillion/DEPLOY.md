@@ -13,3 +13,5 @@ The public beta opens automatically at **December 13, 2026, 4:30 PM PST** (`2026
 5. For Worker changes, run `npm run deploy` from `cramillion/worker/` with a Cloudflare login that has Workers write permission. Check `/health` with the GitHub Pages `Origin` header.
 
 After launch, test solo play and a two-device room. Content is still being expanded and has not completed the original editorial coverage plan. Keep `ALLOWED_ORIGIN` restricted to the site and add aggregate error and connection monitoring without retaining answer histories.
+
+Cloudflare Web Analytics is installed on the Cramillion page only. It reports page views, visits, referrals, and page performance in the account's Web Analytics dashboard; it does not instrument questions, answers, nicknames, or local progress.
